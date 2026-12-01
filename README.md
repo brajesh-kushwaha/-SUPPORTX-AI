@@ -1,65 +1,67 @@
-# SupportX AI
+# SUPPORTX AI
+**Support Smarter. Shop Smarter. Respond Faster.**
 
-**Support Smarter. Respond Faster. Serve Better.**
-
-SupportX AI is a production-oriented, multi-agent AI Customer Support & Sales platform built for e-commerce operations. It orchestrates five specialized agents integrated with a real relational database (Supabase PostgreSQL in production, with built-in SQLite parity for zero-config local execution and automated testing).
-
----
-
-## Multi-Agent Architecture
-
-1. **Agent 1 — Customer Understanding Agent** (`server/src/agents/customerUnderstandingAgent.js`)
-   - Classifies 10 customer intents (`order_tracking`, `product_enquiry`, `product_recommendation`, `payment_issue`, `return_request`, `refund_enquiry`, `cancellation_request`, `complaint`, `general_faq`, `human_support_request`), sentiment, priority, entities, and escalation recommendations in structured JSON.
-2. **Agent 2 — Data Retrieval Agent** (`server/src/agents/dataRetrievalAgent.js`)
-   - Retrieves verified customer orders (with JWT + ownership checks), products, FAQs, and company policies. Never invents order IDs, delivery dates, or prices.
-3. **Agent 3 — Action Execution Agent** (`server/src/agents/actionExecutionAgent.js`)
-   - Exposes 7 validated backend tools (`createSupportTicket`, `requestOrderCancellation`, `createReturnRequest`, `createRefundRequest`, `updateCustomerDetails`, `checkOrderStatus`, `searchProducts`).
-   - Enforces policy rules: explicit confirmation for cancellations, `pending_approval` status for refund requests, verified ownership, and full audit logging.
-4. **Agent 4 — Escalation Agent** (`server/src/agents/escalationAgent.js`)
-   - Automatically escalates human requests, payment failures, fraud allegations, angry customers, low-confidence queries, and repeated unresolved issues—creating an `escalated` ticket with an AI conversation summary for the Admin Console.
-5. **Agent 5 — Sales Assistant Agent** (`server/src/agents/salesAssistantAgent.js`)
-   - Extracts budget and feature requirements, filters real inventory, compares products, and suggests in-stock alternatives.
+An AI-powered e-commerce customer support, multi-website product price comparison, and shopping assistant platform powered by **Google ADK**, **Bright Data Product Scraper API**, **Python FastAPI**, **PostgreSQL (Supabase)**, and **React + TypeScript + Tailwind CSS**.
 
 ---
 
-## Quick Start (Local Development)
+## Architecture Overview
 
-### 1. Install Dependencies
-```bash
-npm install
-npm --prefix server install
-npm --prefix client install
-```
-
-### 2. Configure Environment (Optional for Local Mode)
-Copy `server/.env.example` to `server/.env`.
-- Out of the box (`DB_MODE=sqlite`), SupportX AI uses Node's built-in `node:sqlite` relational database seeded with realistic products, orders, FAQs, policies, and demo users.
-- To connect **Supabase PostgreSQL** and **Google Gemini API**:
-  1. Run [supabase/schema.sql](supabase/schema.sql), [supabase/rls.sql](supabase/rls.sql), and [supabase/seed.sql](supabase/seed.sql) in your Supabase SQL Editor.
-  2. Set `DB_MODE=supabase`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `GEMINI_API_KEY` in `server/.env`.
-
-### 3. Run Backend & Frontend
-```bash
-# Terminal 1 (Backend on http://localhost:5000)
-npm run dev:server
-
-# Terminal 2 (Frontend on http://localhost:5173)
-npm run dev:client
-```
-
-### 4. Run Tests & Production Build
-```bash
-npm run test:server
-npm run build:client
-```
-
----
-
-## Demo Accounts (Password: `SupportX@123`)
-
-| Role | Email | Notes |
+| Layer | Directory | Tech Stack |
 | --- | --- | --- |
-| Customer | `aarav@customer.com` | Owns `SX-2026-1001` (shipped), `SX-2026-1002` (delivered), `SX-2026-1003` (confirmed) |
-| Customer | `priya@customer.com` | Owns `SX-2026-1004` (payment failed) |
-| Support Agent | `agent@supportx.ai` | Access to Escalated Ticket Queue & Approvals |
-| Business Admin | `admin@supportx.ai` | Full Operations Console, Analytics, Approvals & Audit Logs |
+| **Frontend** | `client/` | React, TypeScript, Vite, Tailwind CSS, Lucide React, Recharts, React Router |
+| **FastAPI Backend (ADK + Bright Data)** | `backend/` | Python, FastAPI, Pydantic, SQLAlchemy, PostgreSQL/SQLite, Google ADK (`google-adk`), Bright Data Datasets v3 |
+| **Node/Express Support API** | `server/` | Node.js, Express, Supabase PostgreSQL, Gemini, Brevo Email |
+| **Database SQL** | `supabase/` | PostgreSQL Schema, RLS Policies, Seed Data |
+
+---
+
+## 8-Agent Google ADK System (`backend/app/agents/adk_orchestrator.py`)
+1. **Root Orchestrator Agent** — Classifies requests and delegates to sub-agents.
+2. **Product Search Agent** — Runs cache-first search and triggers Bright Data workflows.
+3. **Price Comparison Agent** — Computes `Total Estimated Cost = Product Price + Shipping + Fees`, flags missing shipping with `"Final checkout price may vary."`, and highlights the `BEST DEAL` (*"Lowest price among the sources checked."*).
+4. **Product Recommendation Agent** — Matches specs and budgets to real catalog items.
+5. **Customer Support Agent** — Answers FAQs, return/refund rules, and logs tickets.
+6. **Order Management Agent** — Enforces ownership checks and confirmation for order actions.
+7. **Human Escalation Agent** — Escalates complex/payment/fraud cases with conversation context.
+8. **Admin Analytics Agent** — Summarizes metrics, search activity, and savings for admins.
+
+---
+
+## Running Locally
+
+### 1. Python FastAPI Backend (`backend/`, Port `8000`)
+```powershell
+python -m venv backend/.venv
+.\backend\.venv\Scripts\pip.exe install -r backend/requirements.txt
+copy backend\.env.example backend\.env
+.\backend\.venv\Scripts\uvicorn.exe app.main:app --app-dir backend --reload --port 8000
+```
+- Interactive OpenAPI docs: `http://localhost:8000/docs`
+- Run FastAPI pytest suite:
+```powershell
+.\backend\.venv\Scripts\pytest.exe backend/tests/test_supportx_api.py -v
+```
+
+### 2. React + TypeScript Frontend (`client/`, Port `5173`)
+```powershell
+npm --prefix client install
+npm --prefix client run dev
+```
+
+### 3. Node/Express Support API (`server/`, Port `5000`)
+```powershell
+npm --prefix server install
+npm --prefix server test
+npm --prefix server start
+```
+
+---
+
+## Hackathon Demo Instructions
+1. Open `http://localhost:5173/login` for the **Welcome Back** login experience with role-based demo accounts (`SupportX@123`):
+   - **Customer**: `aarav@customer.com` → Customer Dashboard (`/orders`)
+   - **Support Agent**: `agent@supportx.ai` → Agent Dashboard (`/agent-dashboard`)
+   - **Business Admin**: `admin@supportx.ai` → Admin Console (`/admin`)
+2. Visit `/compare` (**Price Compare**) to search `iPhone 16 128GB`, `Samsung Galaxy S25`, `Dell Inspiron Laptop`, inspect `BEST DEAL` rankings, view Recharts price history, and test safe official seller checkout redirection.
+3. Visit `/support` or click **Ask SupportX AI** to test multi-agent support, product recommendations, order tracking, and human escalation.

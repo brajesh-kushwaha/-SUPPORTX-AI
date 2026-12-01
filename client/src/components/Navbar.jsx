@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bot, ShoppingBag, Package, LifeBuoy, ShieldCheck, LogOut, LogIn, Menu, X } from 'lucide-react';
+import { Bot, ShoppingBag, Package, LifeBuoy, ShieldCheck, LogOut, LogIn, Menu, X, Scale } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export function Navbar() {
@@ -10,6 +10,7 @@ export function Navbar() {
 
   const navItems = [
     { to: '/', label: 'Home', icon: Bot },
+    { to: '/compare', label: 'Price Compare', icon: Scale },
     { to: '/shop', label: 'Catalog', icon: ShoppingBag },
     { to: '/orders', label: 'My Orders', icon: Package },
     { to: '/support', label: 'AI Support', icon: LifeBuoy },
@@ -30,7 +31,7 @@ export function Navbar() {
               SupportX <span className="text-indigo-600">AI</span>
             </span>
             <p className="text-[10px] text-slate-500 -mt-1 hidden sm:block">
-              Support Smarter. Respond Faster.
+              Support Smarter. Shop Smarter. Respond Faster.
             </p>
           </div>
         </Link>

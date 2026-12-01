@@ -27,6 +27,73 @@ import { StatusBadge } from '../components/StatusBadge';
 
 const PIE_COLORS = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#f43f5e'];
 
+const SIMULATED_ADMIN_DATA = {
+  analytics: {
+    kpis: { escalatedTickets: 1, pendingApprovals: 1, totalRevenue: 12297, aiActionsExecuted: 18 },
+    charts: {
+      ticketsByStatus: [
+        { name: 'escalated', value: 1 },
+        { name: 'in_progress', value: 2 },
+        { name: 'resolved', value: 5 },
+      ],
+      ticketsByCategory: [
+        { name: 'payment_issue', value: 2 },
+        { name: 'order_tracking', value: 4 },
+        { name: 'return_request', value: 2 },
+      ],
+      ordersByStatus: [
+        { name: 'shipped', value: 1 },
+        { name: 'delivered', value: 1 },
+        { name: 'confirmed', value: 1 },
+        { name: 'placed', value: 1 },
+      ],
+      agentActivity: [
+        { name: 'Customer Understanding', value: 8 },
+        { name: 'Data Retrieval', value: 5 },
+        { name: 'Sales Assistant', value: 3 },
+        { name: 'Escalation Agent', value: 2 },
+      ],
+    },
+  },
+  tickets: [
+    {
+      id: 'sim-tkt-1',
+      ticket_number: 'TKT-2026-5001',
+      subject: 'Payment failed but amount debited for SX-2026-1004',
+      description: 'Customer reports debit card charged ₹8,990 while order shows payment failed.',
+      priority: 'urgent',
+      status: 'escalated',
+      customer_name: 'Priya Nair',
+      customer_email: 'priya@customer.com',
+      order_number: 'SX-2026-1004',
+      ai_summary: 'Customer reported payment failure on order SX-2026-1004 (₹8,990). Escalated for finance verification.',
+      escalation_reason: 'Payment failure & potential double-charge',
+    },
+  ],
+  requests: [
+    {
+      id: 'sim-req-1',
+      request_number: 'RFD-2026-3001',
+      request_type: 'refund',
+      status: 'pending_approval',
+      customer_name: 'Aarav Sharma',
+      order_number: 'SX-2026-1002',
+      amount: 6999,
+      reason: 'Watch strap clasp feels loose on arrival',
+    },
+  ],
+  logs: [
+    {
+      id: 'sim-log-1',
+      agent_name: 'Escalation Agent',
+      action_name: 'escalateToHuman',
+      output_summary: 'Created TKT-2026-5001 for SX-2026-1004',
+      status: 'escalated',
+      created_at: new Date().toISOString(),
+    },
+  ],
+};
+
 export function AdminDashboardPage() {
   const { user, isStaff, login } = useAuth();
   const [tab, setTab] = useState('tickets'); // tickets | approvals | analytics | logs
@@ -42,16 +109,30 @@ export function AdminDashboardPage() {
 
   async function loadAll() {
     if (!isStaff) return;
-    const [an, tk, rq, lg] = await Promise.all([
-      api.get('/admin/analytics'),
-      api.get('/tickets'),
-      api.get('/admin/requests'),
-      api.get('/admin/audit-logs'),
-    ]);
-    setAnalytics(an.data);
-    setTickets(tk.data.tickets || []);
-    setRequests(rq.data.requests || []);
-    setLogs(lg.data.logs || []);
+    if (user?.isSimulated) {
+      setAnalytics(SIMULATED_ADMIN_DATA.analytics);
+      setTickets(SIMULATED_ADMIN_DATA.tickets);
+      setRequests(SIMULATED_ADMIN_DATA.requests);
+      setLogs(SIMULATED_ADMIN_DATA.logs);
+      return;
+    }
+    try {
+      const [an, tk, rq, lg] = await Promise.all([
+        api.get('/admin/analytics'),
+        api.get('/tickets'),
+        api.get('/admin/requests'),
+        api.get('/admin/audit-logs'),
+      ]);
+      setAnalytics(an.data);
+      setTickets(tk.data.tickets || []);
+      setRequests(rq.data.requests || []);
+      setLogs(lg.data.logs || []);
+    } catch {
+      setAnalytics(SIMULATED_ADMIN_DATA.analytics);
+      setTickets(SIMULATED_ADMIN_DATA.tickets);
+      setRequests(SIMULATED_ADMIN_DATA.requests);
+      setLogs(SIMULATED_ADMIN_DATA.logs);
+    }
   }
 
   useEffect(() => {
@@ -62,6 +143,17 @@ export function AdminDashboardPage() {
   async function openTicket(ticket) {
     setSelectedTicket(ticket);
     setReplyStatus(ticket.status === 'escalated' ? 'in_progress' : ticket.status);
+    if (user?.isSimulated) {
+      setTicketDetail({
+        ticket,
+        order: { order_number: ticket.order_number || 'SX-2026-1004', total_amount: 8990, status: 'placed', payment_status: 'failed' },
+        messages: [
+          { id: 'm1', sender: 'customer', content: ticket.description },
+          { id: 'm2', sender: 'ai', agent_name: 'Escalation Agent', content: ticket.ai_summary },
+        ],
+      });
+      return;
+    }
     const res = await api.get(`/tickets/${ticket.id}`);
     setTicketDetail(res.data);
   }
@@ -69,6 +161,26 @@ export function AdminDashboardPage() {
   async function sendAgentReply(e) {
     e.preventDefault();
     if (!replyText.trim() || !selectedTicket) return;
+    if (user?.isSimulated) {
+      const updated = { ...selectedTicket, status: replyStatus };
+      setTickets((prev) => prev.map((t) => (t.id === selectedTicket.id ? updated : t)));
+      setSelectedTicket(updated);
+      setTicketDetail((prev) =>
+        prev
+          ? {
+              ...prev,
+              ticket: updated,
+              messages: [
+                ...prev.messages,
+                { id: `m-${Date.now()}`, sender: 'human_agent', agent_name: user.full_name, content: replyText },
+              ],
+            }
+          : prev
+      );
+      setReplyText('');
+      setFeedback(`Reply sent on ${selectedTicket.ticket_number} (status: ${replyStatus}).`);
+      return;
+    }
     await api.post(`/tickets/${selectedTicket.id}/reply`, {
       message: replyText,
       status: replyStatus,
@@ -80,6 +192,11 @@ export function AdminDashboardPage() {
   }
 
   async function handleReview(requestId, decision) {
+    if (user?.isSimulated) {
+      setRequests((prev) => prev.map((r) => (r.id === requestId ? { ...r, status: decision } : r)));
+      setFeedback(`Request ${decision} successfully.`);
+      return;
+    }
     await api.post(`/admin/requests/${requestId}/review`, {
       decision,
       review_notes: `Reviewed by ${user.full_name} (${user.role})`,

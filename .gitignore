@@ -10,3 +10,7 @@ server/data/
 *.sqlite-shm
 .DS_Store
 coverage/
+backend/.venv/
+__pycache__/
+*.pyc
+*.db

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { searchProducts, getProductById, compareProducts } from '../services/productService.js';
+import { searchBrightDataMarket } from '../services/brightDataService.js';
 
 const router = Router();
 
@@ -28,6 +29,17 @@ router.get('/compare', async (req, res, next) => {
       .filter(Boolean);
     const products = await compareProducts(ids);
     res.json({ products });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/market-lookup', async (req, res, next) => {
+  try {
+    const q = String(req.query.q || '').trim();
+    if (!q) return res.status(400).json({ error: 'Query parameter q is required.' });
+    const result = await searchBrightDataMarket(q);
+    res.json(result);
   } catch (err) {
     next(err);
   }

@@ -75,26 +75,26 @@ export function HomePage({ onAskProductAI }) {
 
             <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
               Support Smarter. <br />
-              <span className="text-indigo-400">Respond Faster.</span> Serve Better.
+              <span className="text-indigo-400">Shop Smarter.</span> Respond Faster.
             </h1>
 
             <p className="text-slate-300 text-base sm:text-lg max-w-xl leading-relaxed">
-              SupportX AI orchestrates 5 specialized AI agents connected directly to real order,
-              catalog, ticket, and policy tables — never hallucinating prices, stock, or order statuses.
+              SupportX AI combines multi-marketplace price comparison (Bright Data) with Google ADK
+              multi-agent orchestration for shopping recommendations, order tracking, and support escalation.
             </p>
 
             <div className="flex flex-wrap gap-3">
               <Link
-                to="/support"
+                to="/compare"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition shadow-lg shadow-indigo-600/30"
               >
-                Launch AI Support Workspace <ArrowRight className="w-4 h-4" />
+                Compare Marketplace Prices <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                to="/login"
+                to="/support"
                 className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold border border-white/15 transition"
               >
-                Try Demo Roles
+                AI Support Workspace
               </Link>
             </div>
           </div>

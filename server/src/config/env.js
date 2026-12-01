@@ -24,4 +24,6 @@ export const env = {
   brevoApiKey: process.env.BREVO_API_KEY || '',
   mailFrom: process.env.MAIL_FROM || '',
   mailFromName: process.env.MAIL_FROM_NAME || 'SupportX AI',
+  brightDataApiKey: process.env.BRIGHT_DATA_API_KEY || '',
+  brightDataZone: process.env.BRIGHT_DATA_ZONE || 'serp_api1',
 };

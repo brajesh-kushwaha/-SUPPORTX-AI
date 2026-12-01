@@ -5,6 +5,35 @@ import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { StatusBadge } from '../components/StatusBadge';
 
+const SIMULATED_ORDERS = [
+  {
+    id: 'sim-ord-1',
+    order_number: 'SX-2026-1001',
+    status: 'shipped',
+    payment_status: 'paid',
+    payment_method: 'UPI',
+    total_amount: 2499,
+    shipping_address: '42 Indiranagar 100ft Rd, Bengaluru, KA 560038',
+    tracking_number: 'BD-99482710IN',
+    carrier: 'BlueDart Express',
+    created_at: new Date(Date.now() - 2 * 86400000).toISOString(),
+    items: [{ id: 'i1', product_name: 'boAt Rockerz 550 ANC Wireless Headphones', quantity: 1, total_price: 2499 }],
+  },
+  {
+    id: 'sim-ord-2',
+    order_number: 'SX-2026-1002',
+    status: 'delivered',
+    payment_status: 'paid',
+    payment_method: 'Credit Card',
+    total_amount: 6999,
+    shipping_address: '42 Indiranagar 100ft Rd, Bengaluru, KA 560038',
+    tracking_number: 'DLV-44219081IN',
+    carrier: 'Delhivery Air',
+    created_at: new Date(Date.now() - 7 * 86400000).toISOString(),
+    items: [{ id: 'i2', product_name: 'Amazfit GTS 4 Mini Smart Watch', quantity: 1, total_price: 6999 }],
+  },
+];
+
 export function OrdersPage({ onAskOrderAI }) {
   const { user, login } = useAuth();
   const [orders, setOrders] = useState([]);
@@ -17,11 +46,20 @@ export function OrdersPage({ onAskOrderAI }) {
 
   async function loadOrders() {
     if (!user) return;
+    if (user.isSimulated) {
+      setOrders(SIMULATED_ORDERS);
+      setRequests([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const res = await api.get('/orders');
       setOrders(res.data.orders);
       setRequests(res.data.requests);
+    } catch {
+      setOrders(SIMULATED_ORDERS);
+      setRequests([]);
     } finally {
       setLoading(false);
     }

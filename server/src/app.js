@@ -6,6 +6,7 @@ import { env } from './config/env.js';
 import { getDb } from './db/index.js';
 import { isGeminiEnabled } from './agents/geminiClient.js';
 import { isEmailEnabled } from './services/emailService.js';
+import { isBrightDataEnabled } from './services/brightDataService.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 import authRoutes from './routes/authRoutes.js';
@@ -58,6 +59,7 @@ export function createApp() {
       dbMode: db.mode,
       aiEngine: isGeminiEnabled() ? `gemini:${env.geminiModel}` : 'deterministic-fallback',
       emailEnabled: isEmailEnabled(),
+      brightDataEnabled: isBrightDataEnabled(),
       timestamp: new Date().toISOString(),
     });
   });

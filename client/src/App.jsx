@@ -59,7 +59,7 @@ function AppLayout() {
             <Route path="/ai-composer" element={<AIComposerDemo />} />
           </Routes>
         </main>
-        <Footer />
+        {!isStandaloneAuthPage && <Footer />}
       </div>
       {!isStandaloneAuthPage && (
         <FloatingChatWidget

@@ -1,4 +1,5 @@
 import { useState, FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { X, Check, Star, ShoppingBag, PackageCheck, Loader2, ShieldCheck } from 'lucide-react';
 import api from '@/services/api';
@@ -7,13 +8,13 @@ import { useAuth } from '@/context/AuthContext';
 export interface ProductItem {
   id: string;
   name: string;
-  brand: string;
-  category: string;
-  description: string;
+  brand?: string;
+  category?: string;
+  description?: string;
   price: number;
-  mrp: number;
-  stock_quantity: number;
-  rating: number;
+  mrp?: number;
+  stock_quantity?: number;
+  rating?: number;
   review_count?: number;
   features?: string[];
   specs?: Record<string, string>;
@@ -46,9 +47,12 @@ export function OrderProductModal({ product, onClose, onOrderSuccess }: OrderPro
   if (!product) return null;
 
   const totalAmount = Number(product.price) * quantity;
+  const availableStock =
+    typeof product.stock_quantity === 'number' ? product.stock_quantity : 10;
+  const mrpValue = Number(product.mrp || product.price || 0);
   const discount =
-    product.mrp > product.price
-      ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
+    mrpValue > product.price
+      ? Math.round(((mrpValue - product.price) / mrpValue) * 100)
       : 0;
 
   async function handleQuickCustomerAuth() {
@@ -76,50 +80,65 @@ export function OrderProductModal({ product, onClose, onOrderSuccess }: OrderPro
 
     try {
       const hasJwt = Boolean(localStorage.getItem('supportx_token'));
-      if (hasJwt && !user?.isSimulated) {
-        const res = await api.post('/orders', {
-          productId: product.id,
-          quantity,
-          shippingAddress,
-          paymentMethod,
-          confirmed: true,
-        });
-        const ord = res.data.order;
-        setPlacedOrder(ord);
-        onOrderSuccess?.(ord.order_number, product, ord.total_amount);
-      } else {
-        // Simulated / local order persistence for demo sessions
-        const orderNumber = `SX-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-        const trackingNumber = `SX-${Math.floor(10000000 + Math.random() * 90000000)}IN`;
-        const simOrder = {
-          id: `sim-ord-${Date.now()}`,
-          order_number: orderNumber,
-          status: 'confirmed',
-          payment_status: paymentMethod === 'Cash on Delivery' ? 'pending' : 'paid',
-          payment_method: paymentMethod,
-          total_amount: totalAmount,
-          shipping_address: shippingAddress.trim(),
-          tracking_number: trackingNumber,
-          carrier: 'BlueDart Express',
-          created_at: new Date().toISOString(),
-          items: [
-            {
-              id: `item-${Date.now()}`,
-              product_name: product.name,
-              quantity,
-              total_price: totalAmount,
-            },
-          ],
-        };
+      const canUseExpressOrder = hasJwt && !user?.isSimulated && !product.id.startsWith('prod-');
+      if (canUseExpressOrder) {
         try {
-          const existing = JSON.parse(localStorage.getItem(SIMULATED_ORDERS_KEY) || '[]');
-          localStorage.setItem(SIMULATED_ORDERS_KEY, JSON.stringify([simOrder, ...existing]));
+          const res = await api.post('/orders', {
+            productId: product.id,
+            quantity,
+            shippingAddress,
+            paymentMethod,
+            confirmed: true,
+          });
+          if (res.data?.order) {
+            const ord = res.data.order;
+            setPlacedOrder(ord);
+            onOrderSuccess?.(ord.order_number, product, ord.total_amount);
+            return;
+          }
         } catch {
-          // Ignore storage error
+          // Fall back seamlessly to local Demo Order persistence if Express /orders is unreachable or 405 on static deploy
         }
-        setPlacedOrder(simOrder);
-        onOrderSuccess?.(orderNumber, product, totalAmount);
       }
+
+      // Simulated / local Demo Order persistence
+      const orderNumber = `SX-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+      const trackingNumber = `SX-${Math.floor(10000000 + Math.random() * 90000000)}IN`;
+      const simOrder = {
+        id: `sim-ord-${Date.now()}`,
+        order_number: orderNumber,
+        product_id: product.id,
+        product_name: product.name,
+        product_image: product.image_url,
+        status: 'confirmed',
+        order_status: 'Confirmed',
+        payment_status: paymentMethod === 'Cash on Delivery' ? 'pending' : 'paid',
+        payment_method: paymentMethod,
+        total_amount: totalAmount,
+        shipping_address: shippingAddress.trim(),
+        tracking_number: trackingNumber,
+        carrier: 'BlueDart Express',
+        isSimulated: true,
+        is_mock: true,
+        created_at: new Date().toISOString(),
+        items: [
+          {
+            id: `item-${Date.now()}`,
+            product_id: product.id,
+            product_name: product.name,
+            quantity,
+            total_price: totalAmount,
+          },
+        ],
+      };
+      try {
+        const existing = JSON.parse(localStorage.getItem(SIMULATED_ORDERS_KEY) || '[]');
+        localStorage.setItem(SIMULATED_ORDERS_KEY, JSON.stringify([simOrder, ...existing]));
+      } catch {
+        // Ignore storage error
+      }
+      setPlacedOrder(simOrder);
+      onOrderSuccess?.(orderNumber, product, totalAmount);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to place order.');
     } finally {
@@ -127,7 +146,7 @@ export function OrderProductModal({ product, onClose, onOrderSuccess }: OrderPro
     }
   }
 
-  return (
+  return createPortal(
     <div
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -160,10 +179,10 @@ export function OrderProductModal({ product, onClose, onOrderSuccess }: OrderPro
                 <span className="text-lg font-extrabold text-[#101D3A]">
                   ₹{Number(product.price).toLocaleString('en-IN')}
                 </span>
-                {product.mrp > product.price && (
+                {mrpValue > product.price && (
                   <>
                     <span className="text-xs text-slate-500 line-through">
-                      ₹{Number(product.mrp).toLocaleString('en-IN')}
+                      ₹{mrpValue.toLocaleString('en-IN')}
                     </span>
                     <span className="text-[11px] font-bold text-[#101D3A] bg-[#F8FAFF] px-2 py-0.5 rounded-full">
                       {discount}% OFF
@@ -284,10 +303,10 @@ export function OrderProductModal({ product, onClose, onOrderSuccess }: OrderPro
                     className="w-full px-3 py-2 rounded-xl border border-cyan-200/80 text-xs bg-white"
                   >
                     {[1, 2, 3, 4, 5]
-                      .filter((n) => n <= product.stock_quantity)
+                      .filter((n) => n <= availableStock)
                       .map((n) => (
                         <option key={n} value={n}>
-                          {n} ({product.stock_quantity} available)
+                          {n} ({availableStock} available)
                         </option>
                       ))}
                   </select>
@@ -351,6 +370,7 @@ export function OrderProductModal({ product, onClose, onOrderSuccess }: OrderPro
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

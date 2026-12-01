@@ -123,7 +123,7 @@ function deterministicClassify(message, history = []) {
     next_action = 'Authenticate customer, verify ownership, and retrieve real order status';
     confidence = 0.94;
   } else if (
-    /\b(recommend|suggest|looking for|need|want to buy|best|under|budget|compare|alternative|product|products|catalog|list|items|give me|show me|browse|headphone|earbud|watch|keyboard|mouse|charger|lamp|stock|available|price)\b/i.test(text)
+    /\b(recommend|suggest|looking for|need|want to buy|buy|purchase|order\s+(?!sx-|status|track|cancel|return|refund)|best|under|budget|compare|alternative|product|products|catalog|list|items|give me|show me|browse|explain|details|specs|specifications|pros|cons|features|review|headphone|headphones|earbud|earbuds|watch|watches|smartwatch|smartwatches|keyboard|keyboards|mouse|mice|charger|chargers|lamp|lamps|soundcore|boat|sony|noise|amazfit|fire-boltt|keychron|logitech|anker|philips|q20i|rockerz|vs104|ch720n|gts|phoenix|stock|available|price)\b/i.test(text)
   ) {
     intent = compare_mode || max_price || /\b(recommend|suggest|need|looking for|best|alternative|list|catalog|give me|show me|products)\b/i.test(text)
       ? 'product_recommendation'
@@ -131,8 +131,8 @@ function deterministicClassify(message, history = []) {
     required_tool = 'searchProducts';
     target_agent = 'sales_assistant';
     priority = 'low';
-    next_action = 'Query product database with extracted filters and recommend matching items';
-    confidence = 0.9;
+    next_action = 'Query product database with extracted filters and answer product question or assist with purchase';
+    confidence = 0.92;
   } else if (/\b(complain|complaint|unhappy|poor service|late delivery)\b/i.test(text)) {
     intent = 'complaint';
     required_tool = 'createSupportTicket';
@@ -211,9 +211,9 @@ export async function runCustomerUnderstandingAgent({ message, history = [] }) {
     fallbackFn: () => deterministicClassify(message, history),
   });
 
-  // Safety normalization to guarantee valid fields
+  // Safety normalization to guarantee valid fields and prevent false Escalation Agent triggers on product queries
   const fallback = deterministicClassify(message, history);
-  return {
+  const merged = {
     ...fallback,
     ...data,
     extracted_entities: {
@@ -222,4 +222,19 @@ export async function runCustomerUnderstandingAgent({ message, history = [] }) {
     },
     provider,
   };
+
+  if (
+    fallback.target_agent === 'sales_assistant' &&
+    merged.target_agent !== 'sales_assistant' &&
+    !['human_support_request', 'payment_issue', 'complaint'].includes(fallback.intent)
+  ) {
+    merged.intent = fallback.intent;
+    merged.target_agent = 'sales_assistant';
+    merged.required_tool = 'searchProducts';
+    merged.escalation_recommendation = false;
+    merged.escalation_reason = null;
+    merged.confidence = Math.max(Number(merged.confidence || 0), 0.92);
+  }
+
+  return merged;
 }

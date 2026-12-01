@@ -398,7 +398,7 @@ export function ChatInterface({ embedded = false, initialPrompt = '', onClearIni
                             <button
                               type="button"
                               onClick={() => setSelectedProduct(p)}
-                              className="py-1.5 px-2 rounded-lg bg-gradient-to-br from-[#101D3A] via-[#13284D] to-[#17365A] hover:bg-gradient-to-r from-[#8B2CF5] via-[#4775FF] to-[#06D6E8] text-white text-[11px] font-medium transition"
+                              className="py-1.5 px-2 rounded-lg bg-[#101D3A] hover:bg-[#17365A] text-white text-[11px] font-medium transition"
                             >
                               {p.stock_quantity > 0 ? 'Buy' : 'Order'}
                             </button>

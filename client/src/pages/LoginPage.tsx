@@ -28,7 +28,7 @@ function getRegisteredSimulatedAccounts(): StoredSimulatedAccount[] {
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const { loginSimulated } = useAuth();
+  const { login, loginSimulated } = useAuth();
   const [viewMode, setViewMode] = useState<AuthViewMode>('signin');
   const [rememberMe, setRememberMe] = useState(true);
   const [quickLoading, setQuickLoading] = useState(false);
@@ -42,8 +42,26 @@ export function LoginPage() {
   };
 
   async function handleSignIn(email: string, password: string) {
-    await new Promise((resolve) => window.setTimeout(resolve, 450));
     const normalizedEmail = email.trim().toLowerCase();
+
+    try {
+      const signedInUser = await login(normalizedEmail, password, rememberMe);
+      const matchedRole = DEMO_ACCOUNTS.find((a) => a.email.toLowerCase() === normalizedEmail);
+      const dest =
+        matchedRole?.redirectTo ||
+        (signedInUser?.role === 'admin'
+          ? '/admin'
+          : signedInUser?.role === 'support_agent'
+            ? '/agent-dashboard'
+            : '/orders');
+      navigate(dest);
+      return;
+    } catch (err: any) {
+      // If backend returned an explicit auth rejection (401/403), surface it; otherwise allow offline/simulated fallback
+      if (err?.response?.status === 401 || err?.response?.status === 403) {
+        throw new Error(err?.message || 'Invalid email or password.');
+      }
+    }
 
     const matchedDemo = DEMO_ACCOUNTS.find(
       (acc) => acc.email.toLowerCase() === normalizedEmail
@@ -82,7 +100,7 @@ export function LoginPage() {
     }
 
     throw new Error(
-      'Invalid credentials. Select one of the simulated Demo Accounts below or create a new account.'
+      'Invalid credentials. Select one of the Demo Accounts below or create a new account.'
     );
   }
 
@@ -122,10 +140,12 @@ export function LoginPage() {
     );
   }
 
-  function handleQuickDemoLogin(account: DemoAccount) {
+  async function handleQuickDemoLogin(account: DemoAccount) {
     setQuickLoading(true);
-    window.setTimeout(() => {
-      setQuickLoading(false);
+    try {
+      await login(account.email, account.password, rememberMe);
+      navigate(account.redirectTo);
+    } catch {
       completeSimulatedLogin(
         {
           id: account.id,
@@ -135,7 +155,9 @@ export function LoginPage() {
         },
         account.redirectTo
       );
-    }, 280);
+    } finally {
+      setQuickLoading(false);
+    }
   }
 
   return (

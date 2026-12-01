@@ -685,6 +685,37 @@ export function matchFallbackCatalogForChat(message: string): {
   const priceMatch = message.match(/(?:under|below|less than|within|max|budget|upto|up to)\s*[₹rs.\s]*([\d,]+)/i);
   const maxPrice = priceMatch ? Number(priceMatch[1].replace(/,/g, '')) : null;
 
+  // Check if user named a specific product (e.g. "Explain complete details, specs, and pros and cons for Soundcore Q20i...")
+  const specificMatch = EXPRESS_FALLBACK_PRODUCTS.find((p) => {
+    const words = p.name.toLowerCase().split(/\s+/).filter((w) => w.length > 2);
+    const hits = words.filter((w) => lower.includes(w));
+    return hits.length >= 2 || (p.brand && lower.includes(p.brand.toLowerCase()));
+  });
+
+  if (
+    specificMatch &&
+    /\b(explain|details|specs|specifications|pros|cons|features|warranty|buy|order|purchase)\b/i.test(lower)
+  ) {
+    const specLines = Object.entries(specificMatch.specs || {})
+      .map(([k, v]) => `• ${k}: ${v}`)
+      .join('\n');
+    const featLines = (specificMatch.features || []).map((f) => `✓ ${f}`).join('\n');
+    const buyHint = /\b(buy|order|purchase)\b/i.test(lower)
+      ? `\n\nClick **Buy** on the card below to choose quantity, shipping address, and complete your Demo Order.`
+      : '';
+    return {
+      reply:
+        `**${specificMatch.name}** (${specificMatch.brand || 'SupportX'}) — **₹${specificMatch.price.toLocaleString('en-IN')}**` +
+        `${specificMatch.mrp ? ` (MRP ₹${specificMatch.mrp.toLocaleString('en-IN')})` : ''}\n` +
+        `Rating: ${specificMatch.rating ?? 'N/A'}★ • Stock: ${specificMatch.stock_quantity ?? 0} available\n\n` +
+        `${specificMatch.description || ''}\n\n` +
+        (specLines ? `**Specifications:**\n${specLines}\n\n` : '') +
+        (featLines ? `**Key Pros & Highlights:**\n${featLines}` : '') +
+        buyHint,
+      products: [specificMatch],
+    };
+  }
+
   let candidates = EXPRESS_FALLBACK_PRODUCTS.filter((p) => (p.stock_quantity ?? 0) > 0);
   if (maxPrice) {
     candidates = candidates.filter((p) => p.price <= maxPrice);

@@ -33,11 +33,18 @@ export const chatMessageSchema = z.object({
 });
 
 export const createTicketSchema = z.object({
-  subject: z.string().min(3).max(200),
-  description: z.string().min(5).max(2000),
-  category: z.string().min(2).max(50).optional(),
+  subject: z.string().trim().min(3, 'Ticket subject must be at least 3 characters.').max(200),
+  description: z.string().trim().min(5, 'Issue description must be at least 5 characters.').max(2000),
+  category: z.string().trim().min(2).max(50).optional(),
   priority: z.enum(['low', 'medium', 'high', 'urgent']).optional(),
-  orderNumber: z.string().optional(),
+  orderNumber: z.preprocess(
+    (val) => {
+      if (typeof val !== 'string') return val;
+      const trimmed = val.trim();
+      return trimmed === '' ? undefined : trimmed;
+    },
+    z.string().max(40).optional()
+  ),
 });
 
 export const ticketReplySchema = z.object({

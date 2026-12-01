@@ -223,4 +223,88 @@ describe('SupportX AI Backend & Multi-Agent System', () => {
     assert.equal(statusRes.status, 200);
     assert.ok(['shopify_storefront', 'mock_shop', 'disabled'].includes(statusRes.data.mode));
   });
+
+  it('Support Tickets: validates fields, order ownership, attachments, and persists tickets in DB', async () => {
+    // 1. Reject empty subject
+    const emptySubj = await api('/api/tickets', {
+      method: 'POST',
+      token: aaravToken,
+      body: { subject: '  ', description: 'Valid issue description here' },
+    });
+    assert.equal(emptySubj.status, 400);
+
+    // 2. Reject empty description
+    const emptyDesc = await api('/api/tickets', {
+      method: 'POST',
+      token: aaravToken,
+      body: { subject: 'Valid Subject', description: '' },
+    });
+    assert.equal(emptyDesc.status, 400);
+
+    // 3. Reject invalid / unowned Order ID
+    const invalidOrd = await api('/api/tickets', {
+      method: 'POST',
+      token: aaravToken,
+      body: {
+        subject: 'Damaged box arrived',
+        description: 'Outer packaging was torn upon delivery.',
+        orderNumber: 'SX-9999-INVALID',
+      },
+    });
+    assert.equal(invalidOrd.status, 400);
+    assert.match(invalidOrd.data.error, /not found/i);
+
+    // 4. Reject invalid attachment file type
+    const badForm = new FormData();
+    badForm.append('subject', 'Invalid attachment test');
+    badForm.append('description', 'Testing disallowed file extension upload.');
+    badForm.append(
+      'attachment',
+      new Blob(['binary-exe'], { type: 'application/x-msdownload' }),
+      'malware.exe'
+    );
+    const badFileRes = await fetch(`${baseUrl}/api/tickets`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${aaravToken}` },
+      body: badForm,
+    });
+    assert.equal(badFileRes.status, 400);
+
+    // 5. Submit valid multipart ticket with PNG screenshot + valid Order ID
+    const validForm = new FormData();
+    validForm.append('subject', 'Headphone earcup cushion tear');
+    validForm.append('orderNumber', 'SX-2026-1001');
+    validForm.append('description', 'Right earcup cushion arrived slightly torn in box.');
+    validForm.append('priority', 'high');
+    validForm.append(
+      'attachment',
+      new Blob(['fake-png-bytes'], { type: 'image/png' }),
+      'cushion-damage.png'
+    );
+
+    const createdRes = await fetch(`${baseUrl}/api/tickets`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${aaravToken}` },
+      body: validForm,
+    });
+    const createdData = await createdRes.json();
+    assert.equal(createdRes.status, 201);
+    assert.ok(createdData.ticket.ticket_number.startsWith('TKT-'));
+    assert.equal(createdData.ticket.status, 'open');
+    assert.equal(createdData.ticket.order_number, 'SX-2026-1001');
+    assert.equal(createdData.ticket.customer_name, 'Aarav Sharma');
+    assert.ok(createdData.ticket.attachment_url?.startsWith('/api/uploads/'));
+
+    // 6. Verify ticket persists in DB and attachment is retrievable
+    const listRes = await api('/api/tickets', { token: aaravToken });
+    assert.equal(listRes.status, 200);
+    assert.ok(listRes.data.tickets.some((t) => t.id === createdData.ticket.id));
+
+    const detailRes = await api(`/api/tickets/${createdData.ticket.id}`, { token: aaravToken });
+    assert.equal(detailRes.status, 200);
+    assert.equal(detailRes.data.ticket.subject, 'Headphone earcup cushion tear');
+
+    const attachRes = await fetch(`${baseUrl}${createdData.ticket.attachment_url}`);
+    assert.equal(attachRes.status, 200);
+  });
 });

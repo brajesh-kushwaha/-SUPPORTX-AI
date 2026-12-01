@@ -2,16 +2,51 @@ import { Router } from 'express';
 import multer from 'multer';
 import { authenticate } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
+import { AppError } from '../middleware/errorHandler.js';
 import { createTicketSchema, ticketReplySchema } from '../validators/schemas.js';
 import { createSupportTicket } from '../services/ticketService.js';
-import { uploadTicketAttachment } from '../services/storageService.js';
+import {
+  ALLOWED_TICKET_ATTACHMENT_MIME_TYPES,
+  MAX_TICKET_ATTACHMENT_BYTES,
+  uploadTicketAttachment,
+} from '../services/storageService.js';
 import { getDb } from '../db/index.js';
 
 const router = Router();
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 },
+  limits: { fileSize: MAX_TICKET_ATTACHMENT_BYTES },
+  fileFilter: (_req, file, cb) => {
+    if (!ALLOWED_TICKET_ATTACHMENT_MIME_TYPES.has(file.mimetype)) {
+      cb(
+        new AppError(
+          'Unsupported attachment format. Only PNG, JPG, WEBP, GIF images and PDF files are allowed.',
+          400
+        )
+      );
+      return;
+    }
+    cb(null, true);
+  },
 });
+
+function handleAttachmentUpload(req, res, next) {
+  upload.single('attachment')(req, res, (err) => {
+    if (!err) {
+      next();
+      return;
+    }
+    if (err instanceof multer.MulterError) {
+      if (err.code === 'LIMIT_FILE_SIZE') {
+        next(new AppError('Attachment exceeds the 5 MB maximum file size limit.', 400));
+        return;
+      }
+      next(new AppError(`Attachment upload error: ${err.message}`, 400));
+      return;
+    }
+    next(err);
+  });
+}
 
 router.use(authenticate);
 
@@ -28,23 +63,40 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-router.post('/', upload.single('attachment'), async (req, res, next) => {
+router.post('/', handleAttachmentUpload, async (req, res, next) => {
   try {
-    const parsed = createTicketSchema.parse(req.body);
+    const parsedResult = createTicketSchema.safeParse(req.body || {});
+    if (!parsedResult.success) {
+      const firstIssue = parsedResult.error.issues[0];
+      throw new AppError(
+        firstIssue?.message || 'Please complete all required ticket fields.',
+        400,
+        parsedResult.error.issues
+      );
+    }
+
+    const parsed = parsedResult.data;
     let attachmentUrl = null;
     if (req.file) {
       attachmentUrl = await uploadTicketAttachment(req.file, req.user.id);
     }
+
     const ticket = await createSupportTicket({
       userId: req.user.id,
+      userRole: req.user.role,
       orderNumber: parsed.orderNumber,
       subject: parsed.subject,
       description: parsed.description,
       category: parsed.category || 'general',
       priority: parsed.priority || 'medium',
+      status: 'open',
       attachmentUrl,
+      validateOrderOwnership: true,
     });
-    res.status(201).json({ ticket });
+    res.status(201).json({
+      ticket,
+      message: `Support ticket ${ticket.ticket_number} submitted successfully.`,
+    });
   } catch (err) {
     next(err);
   }

@@ -4,6 +4,7 @@ import { sendTransactionalEmail } from './emailService.js';
 
 export async function createSupportTicket({
   userId,
+  userRole = 'customer',
   orderNumber,
   conversationId,
   subject,
@@ -14,24 +15,40 @@ export async function createSupportTicket({
   aiSummary = null,
   escalationReason = null,
   attachmentUrl = null,
+  validateOrderOwnership = false,
 }) {
   const db = getDb();
   let orderId = null;
-  if (orderNumber) {
-    const order = await db.getOrderByNumber(orderNumber);
-    if (order && order.user_id === userId) {
+  const trimmedOrderNumber = typeof orderNumber === 'string' ? orderNumber.trim() : '';
+
+  if (trimmedOrderNumber) {
+    const order = await db.getOrderByNumber(trimmedOrderNumber);
+    const isStaff = ['support_agent', 'sales_rep', 'admin'].includes(userRole);
+    if (!order || (!isStaff && order.user_id !== userId)) {
+      if (validateOrderOwnership) {
+        throw new AppError(
+          `Order '${trimmedOrderNumber}' was not found on your account. Please enter a valid Order ID or leave it blank.`,
+          400
+        );
+      }
+    } else {
       orderId = order.id;
     }
   }
 
-  const ticketNumber = `TKT-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+  let ticketNumber = `TKT-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+  const existing = await db.getTicketByNumber(ticketNumber);
+  if (existing) {
+    ticketNumber = `TKT-${new Date().getFullYear()}-${Date.now().toString().slice(-5)}`;
+  }
+
   return db.createTicket({
     ticket_number: ticketNumber,
     user_id: userId,
     order_id: orderId,
     conversation_id: conversationId || null,
-    subject,
-    description,
+    subject: subject.trim(),
+    description: description.trim(),
     category,
     priority,
     status,

@@ -659,10 +659,11 @@ export function createSqliteAdapter(customPath) {
       return (
         db
           .prepare(`
-            SELECT t.*, u.full_name as customer_name, u.email as customer_email, o.order_number
+            SELECT t.*, u.full_name as customer_name, u.email as customer_email, o.order_number, a.full_name as assigned_agent_name
             FROM support_tickets t
             JOIN users u ON t.user_id = u.id
             LEFT JOIN orders o ON t.order_id = o.id
+            LEFT JOIN users a ON t.assigned_agent_id = a.id
             WHERE t.id = ?
           `)
           .get(id) || null
@@ -676,9 +677,11 @@ export function createSqliteAdapter(customPath) {
     async listTicketsByUser(userId) {
       return db
         .prepare(`
-          SELECT t.*, o.order_number
+          SELECT t.*, u.full_name as customer_name, u.email as customer_email, o.order_number, a.full_name as assigned_agent_name
           FROM support_tickets t
+          JOIN users u ON t.user_id = u.id
           LEFT JOIN orders o ON t.order_id = o.id
+          LEFT JOIN users a ON t.assigned_agent_id = a.id
           WHERE t.user_id = ?
           ORDER BY t.created_at DESC
         `)
@@ -698,10 +701,11 @@ export function createSqliteAdapter(customPath) {
       }
       return db
         .prepare(`
-          SELECT t.*, u.full_name as customer_name, u.email as customer_email, o.order_number
+          SELECT t.*, u.full_name as customer_name, u.email as customer_email, o.order_number, a.full_name as assigned_agent_name
           FROM support_tickets t
           JOIN users u ON t.user_id = u.id
           LEFT JOIN orders o ON t.order_id = o.id
+          LEFT JOIN users a ON t.assigned_agent_id = a.id
           WHERE ${where.join(' AND ')}
           ORDER BY t.created_at DESC
         `)

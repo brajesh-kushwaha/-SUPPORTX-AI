@@ -18,6 +18,7 @@ import faqRoutes from './routes/faqRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import shopifyRoutes from './routes/shopifyRoutes.js';
 import { getShopifyConfigStatus } from './services/shopifyStorefrontService.js';
+import { getLocalUploadsRoot } from './services/storageService.js';
 
 export function createApp() {
   const app = express();
@@ -75,6 +76,15 @@ export function createApp() {
   app.use('/api/faqs', faqRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api/shopify', shopifyRoutes);
+
+  const uploadsRoot = getLocalUploadsRoot();
+  const staticUploadMiddleware = express.static(uploadsRoot, {
+    setHeaders: (res) => {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+    },
+  });
+  app.use('/api/uploads', staticUploadMiddleware);
+  app.use('/uploads', staticUploadMiddleware);
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'API route not found.' });

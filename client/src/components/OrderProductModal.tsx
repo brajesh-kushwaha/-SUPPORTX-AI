@@ -1,0 +1,356 @@
+import { useState, FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { X, Check, Star, ShoppingBag, PackageCheck, Loader2, ShieldCheck } from 'lucide-react';
+import api from '@/services/api';
+import { useAuth } from '@/context/AuthContext';
+
+export interface ProductItem {
+  id: string;
+  name: string;
+  brand: string;
+  category: string;
+  description: string;
+  price: number;
+  mrp: number;
+  stock_quantity: number;
+  rating: number;
+  review_count?: number;
+  features?: string[];
+  specs?: Record<string, string>;
+  image_url?: string;
+}
+
+interface OrderProductModalProps {
+  product: ProductItem | null;
+  onClose: () => void;
+  onOrderSuccess?: (orderNumber: string, product: ProductItem, totalAmount: number) => void;
+}
+
+export const SIMULATED_ORDERS_KEY = 'supportx_simulated_orders';
+
+export function OrderProductModal({ product, onClose, onOrderSuccess }: OrderProductModalProps) {
+  const { user, login, loginSimulated } = useAuth();
+  const [quantity, setQuantity] = useState(1);
+  const [shippingAddress, setShippingAddress] = useState(
+    '42 Indiranagar 100ft Rd, Bengaluru, KA 560038'
+  );
+  const [paymentMethod, setPaymentMethod] = useState<'UPI' | 'Credit Card' | 'Debit Card' | 'Cash on Delivery'>('UPI');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [placedOrder, setPlacedOrder] = useState<{
+    order_number: string;
+    total_amount: number;
+    tracking_number?: string;
+  } | null>(null);
+
+  if (!product) return null;
+
+  const totalAmount = Number(product.price) * quantity;
+  const discount =
+    product.mrp > product.price
+      ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
+      : 0;
+
+  async function handleQuickCustomerAuth() {
+    setError('');
+    try {
+      await login('aarav@customer.com', 'SupportX@123', true);
+    } catch {
+      loginSimulated(
+        {
+          id: 'demo-customer-1',
+          full_name: 'Aarav Sharma',
+          email: 'aarav@customer.com',
+          role: 'customer',
+        },
+        true
+      );
+    }
+  }
+
+  async function handlePlaceOrder(e: FormEvent) {
+    e.preventDefault();
+    if (!product || submitting) return;
+    setError('');
+    setSubmitting(true);
+
+    try {
+      const hasJwt = Boolean(localStorage.getItem('supportx_token'));
+      if (hasJwt && !user?.isSimulated) {
+        const res = await api.post('/orders', {
+          productId: product.id,
+          quantity,
+          shippingAddress,
+          paymentMethod,
+          confirmed: true,
+        });
+        const ord = res.data.order;
+        setPlacedOrder(ord);
+        onOrderSuccess?.(ord.order_number, product, ord.total_amount);
+      } else {
+        // Simulated / local order persistence for demo sessions
+        const orderNumber = `SX-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+        const trackingNumber = `SX-${Math.floor(10000000 + Math.random() * 90000000)}IN`;
+        const simOrder = {
+          id: `sim-ord-${Date.now()}`,
+          order_number: orderNumber,
+          status: 'confirmed',
+          payment_status: paymentMethod === 'Cash on Delivery' ? 'pending' : 'paid',
+          payment_method: paymentMethod,
+          total_amount: totalAmount,
+          shipping_address: shippingAddress.trim(),
+          tracking_number: trackingNumber,
+          carrier: 'BlueDart Express',
+          created_at: new Date().toISOString(),
+          items: [
+            {
+              id: `item-${Date.now()}`,
+              product_name: product.name,
+              quantity,
+              total_price: totalAmount,
+            },
+          ],
+        };
+        try {
+          const existing = JSON.parse(localStorage.getItem(SIMULATED_ORDERS_KEY) || '[]');
+          localStorage.setItem(SIMULATED_ORDERS_KEY, JSON.stringify([simOrder, ...existing]));
+        } catch {
+          // Ignore storage error
+        }
+        setPlacedOrder(simOrder);
+        onOrderSuccess?.(orderNumber, product, totalAmount);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to place order.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4"
+    >
+      <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+        {/* Header */}
+        <div className="p-5 border-b border-slate-100 flex items-start justify-between gap-3">
+          <div className="flex gap-3.5 items-center min-w-0">
+            <img
+              src={product.image_url || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80'}
+              alt={product.name}
+              className="w-16 h-16 rounded-2xl object-cover bg-slate-100 shrink-0"
+            />
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 text-xs text-slate-500">
+                <span className="font-bold text-indigo-600">{product.brand}</span>
+                <span>•</span>
+                <span>{product.category}</span>
+                <span>•</span>
+                <span className="inline-flex items-center gap-0.5 text-amber-600 font-semibold">
+                  <Star className="w-3 h-3 fill-amber-400 text-amber-400" /> {product.rating}
+                </span>
+              </div>
+              <h3 className="font-bold text-slate-900 text-base leading-snug mt-0.5">
+                {product.name}
+              </h3>
+              <div className="flex items-baseline gap-2 mt-1">
+                <span className="text-lg font-extrabold text-slate-900">
+                  ₹{Number(product.price).toLocaleString('en-IN')}
+                </span>
+                {product.mrp > product.price && (
+                  <>
+                    <span className="text-xs text-slate-400 line-through">
+                      ₹{Number(product.mrp).toLocaleString('en-IN')}
+                    </span>
+                    <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                      {discount}% OFF
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close product modal"
+            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="p-5 space-y-4">
+          <p className="text-xs text-slate-600 leading-relaxed">{product.description}</p>
+
+          {(product.features?.length || 0) > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {product.features!.map((f) => (
+                <span
+                  key={f}
+                  className="inline-flex items-center gap-1 text-[11px] bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg"
+                >
+                  <Check className="w-3 h-3 text-emerald-600" /> {f}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {product.specs && Object.keys(product.specs).length > 0 && (
+            <div className="grid grid-cols-2 gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-100 text-xs">
+              {Object.entries(product.specs).map(([k, v]) => (
+                <div key={k}>
+                  <span className="text-slate-400 capitalize">{k}: </span>
+                  <span className="font-semibold text-slate-800">{v}</span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {placedOrder ? (
+            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2.5">
+              <div className="flex items-center gap-2 text-emerald-900 font-bold text-sm">
+                <PackageCheck className="w-5 h-5 text-emerald-600" />
+                Order Confirmed — {placedOrder.order_number}
+              </div>
+              <p className="text-xs text-emerald-800">
+                Your order for <strong>{product.name}</strong> (×{quantity}) totaling{' '}
+                <strong>₹{Number(placedOrder.total_amount).toLocaleString('en-IN')}</strong> has been placed!
+                {placedOrder.tracking_number && (
+                  <> Tracking ID: <code className="font-mono">{placedOrder.tracking_number}</code></>
+                )}
+              </p>
+              <div className="flex gap-2 pt-1">
+                <Link
+                  to="/orders"
+                  onClick={onClose}
+                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+                >
+                  View in My Orders
+                </Link>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-4 py-2 rounded-xl bg-white border border-emerald-200 text-emerald-800 text-xs font-semibold"
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          ) : product.stock_quantity === 0 ? (
+            <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+              This item is currently out of stock. Ask SupportX AI for in-stock alternatives!
+            </div>
+          ) : !user ? (
+            <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2.5">
+              <p className="text-xs text-indigo-900 font-semibold inline-flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-indigo-600" /> Sign in required to place an order
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={handleQuickCustomerAuth}
+                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold"
+                >
+                  Quick Demo Login (Aarav)
+                </button>
+                <Link
+                  to="/login"
+                  onClick={onClose}
+                  className="px-4 py-2 rounded-xl bg-white border border-indigo-200 text-indigo-700 text-xs font-semibold"
+                >
+                  Go to Login Page
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={handlePlaceOrder} className="space-y-3 pt-2 border-t border-slate-100">
+              {error && (
+                <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+                  {error}
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">Quantity</label>
+                  <select
+                    value={quantity}
+                    onChange={(e) => setQuantity(Number(e.target.value))}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                  >
+                    {[1, 2, 3, 4, 5]
+                      .filter((n) => n <= product.stock_quantity)
+                      .map((n) => (
+                        <option key={n} value={n}>
+                          {n} ({product.stock_quantity} available)
+                        </option>
+                      ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                    Payment Method
+                  </label>
+                  <select
+                    value={paymentMethod}
+                    onChange={(e) => setPaymentMethod(e.target.value as typeof paymentMethod)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                  >
+                    <option value="UPI">UPI</option>
+                    <option value="Credit Card">Credit Card</option>
+                    <option value="Debit Card">Debit Card</option>
+                    <option value="Cash on Delivery">Cash on Delivery</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                  Shipping Address
+                </label>
+                <input
+                  type="text"
+                  required
+                  minLength={5}
+                  value={shippingAddress}
+                  onChange={(e) => setShippingAddress(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                />
+              </div>
+
+              <div className="flex items-center justify-between pt-2">
+                <div>
+                  <p className="text-[11px] text-slate-500">Order Total</p>
+                  <p className="text-lg font-extrabold text-slate-900">
+                    ₹{totalAmount.toLocaleString('en-IN')}
+                  </p>
+                </div>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" /> Placing Order...
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="w-4 h-4" /> Confirm &amp; Place Order
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

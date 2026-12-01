@@ -185,6 +185,20 @@ export function createSupabaseAdapter() {
       return unwrap(await supabase.from('orders').update(patch).eq('id', id).select('*').single());
     },
 
+    async createOrder({ order, items }) {
+      const created = unwrap(await supabase.from('orders').insert(order).select('*').single());
+      const itemRows = items.map((item) => ({
+        order_id: created.id,
+        product_id: item.product_id,
+        product_name: item.product_name,
+        quantity: item.quantity,
+        unit_price: item.unit_price,
+        total_price: item.total_price,
+      }));
+      const insertedItems = unwrap(await supabase.from('order_items').insert(itemRows).select('*'));
+      return { ...created, items: insertedItems };
+    },
+
     // Conversations & Messages
     async createConversation(conv) {
       return unwrap(await supabase.from('conversations').insert(conv).select('*').single());

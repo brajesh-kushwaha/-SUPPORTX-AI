@@ -50,6 +50,14 @@ export const orderActionSchema = z.object({
   confirmed: z.boolean().optional().default(false),
 });
 
+export const createOrderSchema = z.object({
+  productId: z.string().uuid(),
+  quantity: z.number().int().min(1).max(10).default(1),
+  shippingAddress: z.string().min(5).max(300),
+  paymentMethod: z.enum(['UPI', 'Credit Card', 'Debit Card', 'Cash on Delivery']).default('UPI'),
+  confirmed: z.boolean(),
+});
+
 export const reviewRequestSchema = z.object({
   decision: z.enum(['approved', 'rejected']),
   review_notes: z.string().max(500).optional(),

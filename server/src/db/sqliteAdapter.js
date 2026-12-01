@@ -543,6 +543,38 @@ export function createSqliteAdapter(customPath) {
       return this.getOrderById(id);
     },
 
+    async createOrder({ order, items }) {
+      const id = uuidv4();
+      const ts = nowIso();
+      db.prepare(`
+        INSERT INTO orders (id, order_number, user_id, status, payment_status, payment_method, total_amount, shipping_address, tracking_number, carrier, estimated_delivery, delivered_at, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(
+        id,
+        order.order_number,
+        order.user_id,
+        order.status || 'confirmed',
+        order.payment_status || 'paid',
+        order.payment_method || 'UPI',
+        order.total_amount,
+        order.shipping_address,
+        order.tracking_number || null,
+        order.carrier || 'BlueDart Express',
+        order.estimated_delivery || daysFromNowIso(4),
+        null,
+        ts,
+        ts
+      );
+      const insItem = db.prepare(`
+        INSERT INTO order_items (id, order_id, product_id, product_name, quantity, unit_price, total_price)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `);
+      for (const item of items) {
+        insItem.run(uuidv4(), id, item.product_id, item.product_name, item.quantity, item.unit_price, item.total_price);
+      }
+      return this.getOrderById(id);
+    },
+
     // Conversations & Messages
     async createConversation(conv) {
       const id = uuidv4();

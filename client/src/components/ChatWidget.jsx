@@ -16,6 +16,7 @@ import {
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { StatusBadge } from './StatusBadge';
+import { OrderProductModal } from './OrderProductModal';
 
 const STARTER_PROMPTS = [
   'I need wireless headphones under ₹3,000',
@@ -65,6 +66,7 @@ export function ChatInterface({ embedded = false, initialPrompt = '', onClearIni
   ]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState(null);
   const bottomRef = useRef(null);
 
   useEffect(() => {
@@ -126,7 +128,11 @@ export function ChatInterface({ embedded = false, initialPrompt = '', onClearIni
       }`}
     >
       {/* Header */}
-      <div className="px-4 py-3 border-b border-slate-200 bg-slate-900 text-white rounded-t-2xl flex items-center justify-between">
+      <div
+        className={`px-4 py-3 border-b border-slate-200 bg-slate-900 text-white rounded-t-2xl flex items-center justify-between ${
+          embedded ? '' : 'pr-11'
+        }`}
+      >
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-xl bg-indigo-500 flex items-center justify-center">
             <Bot className="w-4 h-4 text-white" />
@@ -285,30 +291,77 @@ export function ChatInterface({ embedded = false, initialPrompt = '', onClearIni
                   </div>
                 )}
 
-                {/* Sales Assistant Product Cards */}
+                {/* Sales Assistant Product Cards (Interactive: Select, View Details, Ask AI & Order) */}
                 {products.length > 0 && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                    {products.map((p) => (
-                      <div
-                        key={p.id}
-                        className="p-2.5 rounded-xl bg-white border border-slate-200 flex gap-2.5 items-center"
-                      >
-                        <img
-                          src={p.image_url}
-                          alt={p.name}
-                          className="w-12 h-12 rounded-lg object-cover bg-slate-100 shrink-0"
-                        />
-                        <div className="min-w-0">
-                          <p className="text-xs font-semibold text-slate-900 truncate">{p.name}</p>
-                          <p className="text-xs font-bold text-indigo-600">
-                            ₹{Number(p.price).toLocaleString('en-IN')}
-                          </p>
-                          <p className="text-[11px] text-slate-500">
-                            {p.rating}★ • {p.stock_quantity > 0 ? `${p.stock_quantity} in stock` : 'Out of stock'}
-                          </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                    {products.map((p) => {
+                      const isSelected = selectedProduct?.id === p.id;
+                      return (
+                        <div
+                          key={p.id}
+                          onClick={() => setSelectedProduct(p)}
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') setSelectedProduct(p);
+                          }}
+                          className={`p-2.5 rounded-xl bg-white border transition cursor-pointer flex flex-col gap-2 ${
+                            isSelected
+                              ? 'border-indigo-600 ring-2 ring-indigo-500/30 shadow-sm'
+                              : 'border-slate-200 hover:border-indigo-400 hover:shadow-sm'
+                          }`}
+                        >
+                          <div className="flex gap-2.5 items-center">
+                            <img
+                              src={p.image_url}
+                              alt={p.name}
+                              className="w-12 h-12 rounded-lg object-cover bg-slate-100 shrink-0"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs font-semibold text-slate-900 truncate">{p.name}</p>
+                              <p className="text-xs font-bold text-indigo-600">
+                                ₹{Number(p.price).toLocaleString('en-IN')}
+                              </p>
+                              <p className="text-[11px] text-slate-500">
+                                {p.rating}★ • {p.stock_quantity > 0 ? `${p.stock_quantity} in stock` : 'Out of stock'}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="flex flex-wrap gap-1.5 pt-1.5 border-t border-slate-100">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedProduct(p);
+                              }}
+                              className="flex-1 py-1.5 px-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition"
+                            >
+                              {p.stock_quantity > 0 ? 'Order Now' : 'View Details'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedProduct(p);
+                              }}
+                              className="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-medium transition"
+                            >
+                              Details
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                sendMessage(`Tell me complete details, specs, and warranty for ${p.name}`);
+                              }}
+                              className="py-1.5 px-2 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 text-[11px] font-medium transition"
+                            >
+                              Ask AI
+                            </button>
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -355,6 +408,23 @@ export function ChatInterface({ embedded = false, initialPrompt = '', onClearIni
           Send
         </button>
       </form>
+
+      <OrderProductModal
+        product={selectedProduct}
+        onClose={() => setSelectedProduct(null)}
+        onOrderSuccess={(orderNum, prod, total) => {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `ord-${Date.now()}`,
+              sender: 'ai',
+              agent_name: 'Order Execution',
+              content: `✅ Order **${orderNum}** confirmed for **${prod.name}** (₹${Number(total).toLocaleString('en-IN')}). Track it anytime in **My Orders**!`,
+              metadata: {},
+            },
+          ]);
+        }}
+      />
     </div>
   );
 }

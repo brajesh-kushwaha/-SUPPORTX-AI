@@ -193,4 +193,28 @@ describe('SupportX AI Backend & Multi-Agent System', () => {
     assert.equal(ticketDetail.data.ticket.status, 'escalated');
     assert.ok(ticketDetail.data.messages.length >= 1);
   });
+
+  it('Order Placement: authenticated customer can place an order and decrement real product stock', async () => {
+    const prodRes = await api('/api/products?q=boAt');
+    const product = prodRes.data.products[0];
+    const initialStock = product.stock_quantity;
+
+    const orderRes = await api('/api/orders', {
+      method: 'POST',
+      token: aaravToken,
+      body: {
+        productId: product.id,
+        quantity: 1,
+        shippingAddress: '42 Indiranagar 100ft Rd, Bengaluru',
+        paymentMethod: 'UPI',
+        confirmed: true,
+      },
+    });
+    assert.equal(orderRes.status, 201);
+    assert.equal(orderRes.data.order.status, 'confirmed');
+    assert.equal(orderRes.data.order.items[0].product_id, product.id);
+
+    const updatedProd = await api(`/api/products/${product.id}`);
+    assert.equal(updatedProd.data.product.stock_quantity, initialStock - 1);
+  });
 });

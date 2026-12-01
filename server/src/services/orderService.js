@@ -8,6 +8,63 @@ export async function getCustomerOrders(userId) {
   return getDb().getOrdersByUser(userId);
 }
 
+export async function placeCustomerOrder({
+  userId,
+  productId,
+  quantity = 1,
+  shippingAddress,
+  paymentMethod = 'UPI',
+  confirmed = false,
+}) {
+  if (!confirmed) {
+    throw new AppError('Explicit customer confirmation is required to place an order.', 400);
+  }
+  const db = getDb();
+  const product = await db.getProductById(productId);
+  if (!product || !product.is_active) {
+    throw new AppError('Product not found or unavailable.', 404);
+  }
+  if (product.stock_quantity < quantity) {
+    throw new AppError(`Insufficient stock for ${product.name}. Only ${product.stock_quantity} left.`, 400);
+  }
+
+  const unitPrice = Number(product.price);
+  const totalAmount = unitPrice * quantity;
+  const orderNumber = `SX-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+  const trackingNumber = `SX-${Math.floor(10000000 + Math.random() * 90000000)}IN`;
+
+  const createdOrder = await db.createOrder({
+    order: {
+      order_number: orderNumber,
+      user_id: userId,
+      status: 'confirmed',
+      payment_status: paymentMethod === 'Cash on Delivery' ? 'pending' : 'paid',
+      payment_method: paymentMethod,
+      total_amount: totalAmount,
+      shipping_address: shippingAddress.trim(),
+      tracking_number: trackingNumber,
+      carrier: 'BlueDart Express',
+      estimated_delivery: new Date(Date.now() + 4 * 86400000).toISOString(),
+    },
+    items: [
+      {
+        product_id: product.id,
+        product_name: product.name,
+        quantity,
+        unit_price: unitPrice,
+        total_price: totalAmount,
+      },
+    ],
+  });
+
+  await db.updateProduct(product.id, { stock_quantity: product.stock_quantity - quantity });
+
+  return {
+    order: createdOrder,
+    message: `Order ${orderNumber} placed successfully for ${product.name} (x${quantity}) — Total ₹${totalAmount.toLocaleString('en-IN')}.`,
+  };
+}
+
 export async function verifyAndGetOrder({ orderNumber, userId, role }) {
   const db = getDb();
   if (!orderNumber) {

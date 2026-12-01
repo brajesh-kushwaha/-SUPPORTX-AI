@@ -1,9 +1,10 @@
 import { Router } from 'express';
 import { authenticate } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
-import { orderActionSchema } from '../validators/schemas.js';
+import { orderActionSchema, createOrderSchema } from '../validators/schemas.js';
 import {
   getCustomerOrders,
+  placeCustomerOrder,
   verifyAndGetOrder,
   requestOrderCancellation,
   createReturnRequest,
@@ -20,6 +21,22 @@ router.get('/', async (req, res, next) => {
     const orders = await getCustomerOrders(req.user.id);
     const requests = await getDb().listRequestsByUser(req.user.id);
     res.json({ orders, requests });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/', validate(createOrderSchema), async (req, res, next) => {
+  try {
+    const result = await placeCustomerOrder({
+      userId: req.user.id,
+      productId: req.body.productId,
+      quantity: req.body.quantity,
+      shippingAddress: req.body.shippingAddress,
+      paymentMethod: req.body.paymentMethod,
+      confirmed: req.body.confirmed,
+    });
+    res.status(201).json(result);
   } catch (err) {
     next(err);
   }

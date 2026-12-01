@@ -4,6 +4,7 @@ import { Package, Truck, RefreshCw, XCircle, RotateCcw, Bot } from 'lucide-react
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { StatusBadge } from '../components/StatusBadge';
+import { SIMULATED_ORDERS_KEY } from '../components/OrderProductModal';
 
 const SIMULATED_ORDERS = [
   {
@@ -46,8 +47,16 @@ export function OrdersPage({ onAskOrderAI }) {
 
   async function loadOrders() {
     if (!user) return;
+    const readSimOrders = () => {
+      try {
+        const extra = JSON.parse(localStorage.getItem(SIMULATED_ORDERS_KEY) || '[]');
+        return [...extra, ...SIMULATED_ORDERS];
+      } catch {
+        return SIMULATED_ORDERS;
+      }
+    };
     if (user.isSimulated) {
-      setOrders(SIMULATED_ORDERS);
+      setOrders(readSimOrders());
       setRequests([]);
       setLoading(false);
       return;
@@ -58,7 +67,7 @@ export function OrdersPage({ onAskOrderAI }) {
       setOrders(res.data.orders);
       setRequests(res.data.requests);
     } catch {
-      setOrders(SIMULATED_ORDERS);
+      setOrders(readSimOrders());
       setRequests([]);
     } finally {
       setLoading(false);

@@ -1,0 +1,90 @@
+import { searchProducts } from '../services/productService.js';
+import { generateTextResponse } from './geminiClient.js';
+
+export async function runSalesAssistantAgent({ understanding, message }) {
+  const { category, max_price, min_price, product_keywords, compare_mode } =
+    understanding.extracted_entities || {};
+
+  // Query real product catalog using extracted constraints
+  let products = await searchProducts({
+    category: category || undefined,
+    maxPrice: max_price || undefined,
+    minPrice: min_price || undefined,
+    query: !category && product_keywords ? product_keywords : undefined,
+    inStockOnly: true,
+    sort: max_price ? 'price_desc' : 'rating',
+  });
+
+  // Broaden search if strict keyword filter returned empty while category/budget was given
+  if (products.length === 0 && (category || max_price)) {
+    products = await searchProducts({
+      category: category || undefined,
+      maxPrice: max_price || undefined,
+      inStockOnly: true,
+      sort: 'rating',
+    });
+  }
+
+  // Check if user asked about a specific out-of-stock item so we can suggest alternatives
+  let outOfStockMatches = [];
+  if (products.length === 0 && product_keywords) {
+    const allMatches = await searchProducts({ query: product_keywords });
+    outOfStockMatches = allMatches.filter((p) => p.stock_quantity === 0);
+    if (outOfStockMatches.length > 0) {
+      products = await searchProducts({
+        category: outOfStockMatches[0].category,
+        inStockOnly: true,
+        sort: 'rating',
+      });
+    }
+  }
+
+  if (products.length === 0) {
+    const alternatives = await searchProducts({ inStockOnly: true, sort: 'rating' });
+    const topAlts = alternatives.slice(0, 3);
+    return {
+      agent: 'Sales Assistant Agent',
+      reply:
+        `I couldn't find an exact in-stock match for those filters${max_price ? ` under ₹${max_price.toLocaleString('en-IN')}` : ''}. ` +
+        `Here are our top-rated in-stock products you might like instead:`,
+      data: { products: topAlts, alternativesSuggested: true },
+    };
+  }
+
+  const topProducts = products.slice(0, compare_mode ? 3 : 4);
+
+  const fallbackSalesText = () => {
+    const intro = outOfStockMatches.length
+      ? `**${outOfStockMatches[0].name}** is currently out of stock, so here are great in-stock alternatives:\n\n`
+      : compare_mode
+        ? `Here is a side-by-side comparison of the best matching products from our live catalog:\n\n`
+        : `Here are the best matching in-stock products${max_price ? ` under ₹${max_price.toLocaleString('en-IN')}` : ''}:\n\n`;
+
+    const lines = topProducts.map((p, idx) => {
+      const feats = (p.features || []).slice(0, 3).join(' • ');
+      return (
+        `${idx + 1}. **${p.name}** (${p.brand}) — **₹${p.price.toLocaleString('en-IN')}** (MRP ₹${p.mrp.toLocaleString('en-IN')}, Rating: ${p.rating}★, Stock: ${p.stock_quantity} left)\n` +
+        `   ${p.description}\n` +
+        `   *Key Highlights:* ${feats}`
+      );
+    });
+
+    return intro + lines.join('\n\n');
+  };
+
+  const { text } = await generateTextResponse({
+    systemInstruction:
+      'You are Agent 5 (Sales Assistant Agent) for SupportX AI. Recommend, explain, or compare ONLY the exact products provided in the JSON catalog below. NEVER invent product names, prices, specs, or stock numbers. Use ₹ for Indian Rupee prices.',
+    prompt: `Customer query: "${message}"\nExtracted constraints: ${JSON.stringify(understanding.extracted_entities)}\nMatching Live Products JSON: ${JSON.stringify(topProducts)}`,
+    fallbackFn: fallbackSalesText,
+  });
+
+  return {
+    agent: 'Sales Assistant Agent',
+    reply: text,
+    data: {
+      products: topProducts,
+      compareMode: Boolean(compare_mode),
+    },
+  };
+}

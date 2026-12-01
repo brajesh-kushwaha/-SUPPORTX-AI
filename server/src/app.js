@@ -1,0 +1,60 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import { env } from './config/env.js';
+import { getDb } from './db/index.js';
+import { isGeminiEnabled } from './agents/geminiClient.js';
+import { isEmailEnabled } from './services/emailService.js';
+import { errorHandler } from './middleware/errorHandler.js';
+
+import authRoutes from './routes/authRoutes.js';
+import chatRoutes from './routes/chatRoutes.js';
+import productRoutes from './routes/productRoutes.js';
+import orderRoutes from './routes/orderRoutes.js';
+import ticketRoutes from './routes/ticketRoutes.js';
+import faqRoutes from './routes/faqRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
+
+export function createApp() {
+  const app = express();
+
+  app.use(helmet());
+  app.use(
+    cors({
+      origin: env.clientUrl === '*' ? true : [env.clientUrl, 'http://localhost:5173', 'http://localhost:4173'],
+      credentials: true,
+    })
+  );
+  app.use(express.json({ limit: '2mb' }));
+  if (env.nodeEnv !== 'test') {
+    app.use(morgan('dev'));
+  }
+
+  app.get('/api/health', (_req, res) => {
+    const db = getDb();
+    res.json({
+      service: 'SupportX AI API',
+      status: 'ok',
+      dbMode: db.mode,
+      aiEngine: isGeminiEnabled() ? `gemini:${env.geminiModel}` : 'deterministic-fallback',
+      emailEnabled: isEmailEnabled(),
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  app.use('/api/auth', authRoutes);
+  app.use('/api/chat', chatRoutes);
+  app.use('/api/products', productRoutes);
+  app.use('/api/orders', orderRoutes);
+  app.use('/api/tickets', ticketRoutes);
+  app.use('/api/faqs', faqRoutes);
+  app.use('/api/admin', adminRoutes);
+
+  app.use((_req, res) => {
+    res.status(404).json({ error: 'API route not found.' });
+  });
+
+  app.use(errorHandler);
+  return app;
+}

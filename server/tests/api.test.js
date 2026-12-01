@@ -1,0 +1,196 @@
+import { describe, it, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { initDb } from '../src/db/index.js';
+import { createSqliteAdapter } from '../src/db/sqliteAdapter.js';
+import { createApp } from '../src/app.js';
+
+let server;
+let baseUrl;
+let aaravToken;
+let priyaToken;
+let adminToken;
+
+async function api(path, { method = 'GET', token, body } = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(`${baseUrl}${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json();
+  return { status: res.status, data };
+}
+
+describe('SupportX AI Backend & Multi-Agent System', () => {
+  before(async () => {
+    process.env.NODE_ENV = 'test';
+    await initDb(createSqliteAdapter(':memory:'));
+    const app = createApp();
+    await new Promise((resolve) => {
+      server = app.listen(0, '127.0.0.1', () => {
+        const addr = server.address();
+        baseUrl = `http://127.0.0.1:${addr.port}`;
+        resolve();
+      });
+    });
+
+    const aaravLogin = await api('/api/auth/login', {
+      method: 'POST',
+      body: { email: 'aarav@customer.com', password: 'SupportX@123' },
+    });
+    aaravToken = aaravLogin.data.token;
+
+    const priyaLogin = await api('/api/auth/login', {
+      method: 'POST',
+      body: { email: 'priya@customer.com', password: 'SupportX@123' },
+    });
+    priyaToken = priyaLogin.data.token;
+
+    const adminLogin = await api('/api/auth/login', {
+      method: 'POST',
+      body: { email: 'admin@supportx.ai', password: 'SupportX@123' },
+    });
+    adminToken = adminLogin.data.token;
+  });
+
+  after(async () => {
+    if (server) {
+      await new Promise((resolve) => server.close(resolve));
+    }
+  });
+
+  it('health endpoint reports ok and real sqlite database', async () => {
+    const res = await api('/api/health');
+    assert.equal(res.status, 200);
+    assert.equal(res.data.status, 'ok');
+    assert.equal(res.data.dbMode, 'sqlite');
+  });
+
+  it('Agent 5 (Sales Assistant): recommends real wireless headphones under ₹3,000', async () => {
+    const res = await api('/api/chat/message', {
+      method: 'POST',
+      body: { message: 'I need wireless headphones under ₹3,000' },
+    });
+    assert.equal(res.status, 200);
+    assert.equal(res.data.understanding.intent, 'product_recommendation');
+    assert.equal(res.data.agent, 'Sales Assistant Agent');
+    assert.ok(res.data.data.products.length >= 2);
+    for (const p of res.data.data.products) {
+      assert.ok(p.price <= 3000, `Expected price <= 3000, got ${p.price}`);
+    }
+  });
+
+  it('Agent 2 (Data Retrieval): checks order status with authentication & ownership verification', async () => {
+    // Unauthenticated attempt should ask for sign-in
+    const guestRes = await api('/api/chat/message', {
+      method: 'POST',
+      body: { message: 'Where is my order SX-2026-1001?' },
+    });
+    assert.equal(guestRes.status, 200);
+    assert.equal(guestRes.data.requiresAuth, true);
+
+    // Aarav owns SX-2026-1001
+    const ownerRes = await api('/api/chat/message', {
+      method: 'POST',
+      token: aaravToken,
+      body: { message: 'Where is my order SX-2026-1001?' },
+    });
+    assert.equal(ownerRes.status, 200);
+    assert.equal(ownerRes.data.agent, 'Data Retrieval Agent');
+    assert.equal(ownerRes.data.data.order.order_number, 'SX-2026-1001');
+    assert.equal(ownerRes.data.data.order.status, 'shipped');
+
+    // Priya must NOT see Aarav's order SX-2026-1001
+    const otherRes = await api('/api/orders/SX-2026-1001', { token: priyaToken });
+    assert.equal(otherRes.status, 403);
+  });
+
+  it('Agent 3 (Action Execution): enforces confirmation before order cancellation and blocks shipped cancellation', async () => {
+    // Trying to cancel shipped order SX-2026-1001 is blocked by policy
+    const shippedCancel = await api('/api/orders/SX-2026-1001/cancel', {
+      method: 'POST',
+      token: aaravToken,
+      body: { reason: 'Changed my mind', confirmed: true },
+    });
+    assert.equal(shippedCancel.status, 400);
+
+    // Confirmed order SX-2026-1003 first asks for explicit confirmation via chat
+    const step1 = await api('/api/chat/message', {
+      method: 'POST',
+      token: aaravToken,
+      body: { message: 'Please cancel my order SX-2026-1003' },
+    });
+    assert.equal(step1.status, 200);
+    assert.ok(step1.data.pendingConfirmation);
+    assert.equal(step1.data.pendingConfirmation.orderNumber, 'SX-2026-1003');
+
+    // Explicit customer confirmation submits cancellation request in pending_approval
+    const step2 = await api('/api/chat/message', {
+      method: 'POST',
+      token: aaravToken,
+      body: {
+        conversationId: step1.data.conversation.id,
+        message: 'Confirm cancellation of SX-2026-1003',
+        confirmAction: {
+          type: 'cancellation',
+          orderNumber: 'SX-2026-1003',
+          reason: 'Ordered by mistake',
+          confirmed: true,
+        },
+      },
+    });
+    assert.equal(step2.status, 200);
+    assert.equal(step2.data.data.request.status, 'pending_approval');
+    assert.equal(step2.data.data.order.status, 'cancellation_requested');
+  });
+
+  it('Agent 3 & Admin Approval: refund requests stay pending_approval until admin approves', async () => {
+    const refundRes = await api('/api/chat/message', {
+      method: 'POST',
+      token: aaravToken,
+      body: { message: 'I want a refund for order SX-2026-1002 because the strap is loose' },
+    });
+    assert.equal(refundRes.status, 200);
+    assert.equal(refundRes.data.data.request.status, 'pending_approval');
+    const requestId = refundRes.data.data.request.id;
+
+    // Customer cannot access admin approval endpoints
+    const forbidden = await api(`/api/admin/requests/${requestId}/review`, {
+      method: 'POST',
+      token: aaravToken,
+      body: { decision: 'approved' },
+    });
+    assert.equal(forbidden.status, 403);
+
+    // Admin approves refund request
+    const approved = await api(`/api/admin/requests/${requestId}/review`, {
+      method: 'POST',
+      token: adminToken,
+      body: { decision: 'approved', review_notes: 'Verified and approved' },
+    });
+    assert.equal(approved.status, 200);
+    assert.equal(approved.data.request.status, 'approved');
+  });
+
+  it('Agent 4 (Escalation Agent): escalates angry/human/payment disputes and generates summary ticket', async () => {
+    const escRes = await api('/api/chat/message', {
+      method: 'POST',
+      token: priyaToken,
+      body: { message: 'This is unacceptable! My payment failed for SX-2026-1004, connect me to a human agent now!' },
+    });
+    assert.equal(escRes.status, 200);
+    assert.equal(escRes.data.agent, 'Escalation Agent');
+    assert.equal(escRes.data.escalated, true);
+    assert.equal(escRes.data.data.ticket.status, 'escalated');
+    assert.ok(escRes.data.data.ticket.ai_summary.length > 20);
+
+    // Verify escalated ticket is visible in Admin Queue with conversation history
+    const ticketDetail = await api(`/api/tickets/${escRes.data.data.ticket.id}`, {
+      token: adminToken,
+    });
+    assert.equal(ticketDetail.status, 200);
+    assert.equal(ticketDetail.data.ticket.status, 'escalated');
+    assert.ok(ticketDetail.data.messages.length >= 1);
+  });
+});

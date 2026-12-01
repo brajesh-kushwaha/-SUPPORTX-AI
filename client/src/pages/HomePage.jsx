@@ -13,7 +13,7 @@ import {
 import api from '../services/api';
 import { ProductCard } from '../components/ProductCard';
 import { useStore } from '../context/StoreContext';
-import { formatINR } from '../data/catalogData';
+import { EXPRESS_FALLBACK_PRODUCTS, formatINR } from '../data/catalogData';
 
 const AGENTS = [
   {
@@ -58,11 +58,14 @@ export function HomePage({ onAskProductAI }) {
     api
       .get('/products?sort=rating')
       .then((r) => {
-        const all = r.data.products || [];
-        registerExpressProducts(all);
-        setProducts(all.slice(0, 4));
+        if (Array.isArray(r.data?.products) && r.data.products.length > 0) {
+          registerExpressProducts(r.data.products);
+          setProducts(r.data.products.slice(0, 4));
+        } else {
+          setProducts(EXPRESS_FALLBACK_PRODUCTS.slice(0, 4));
+        }
       })
-      .catch(() => {});
+      .catch(() => setProducts(EXPRESS_FALLBACK_PRODUCTS.slice(0, 4)));
     api.get('/faqs').then((r) => setFaqs(r.data.faqs.slice(0, 4))).catch(() => {});
     api.get('/health').then((r) => setHealth(r.data)).catch(() => {});
   }, []);

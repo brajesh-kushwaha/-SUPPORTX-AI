@@ -123,9 +123,9 @@ function deterministicClassify(message, history = []) {
     next_action = 'Authenticate customer, verify ownership, and retrieve real order status';
     confidence = 0.94;
   } else if (
-    /\b(recommend|suggest|looking for|need|want to buy|best|under|budget|compare|alternative|headphone|earbud|watch|keyboard|mouse|charger|lamp|stock|available|price)\b/i.test(text)
+    /\b(recommend|suggest|looking for|need|want to buy|best|under|budget|compare|alternative|product|products|catalog|list|items|give me|show me|browse|headphone|earbud|watch|keyboard|mouse|charger|lamp|stock|available|price)\b/i.test(text)
   ) {
-    intent = compare_mode || max_price || /\b(recommend|suggest|need|looking for|best|alternative)\b/i.test(text)
+    intent = compare_mode || max_price || /\b(recommend|suggest|need|looking for|best|alternative|list|catalog|give me|show me|products)\b/i.test(text)
       ? 'product_recommendation'
       : 'product_enquiry';
     required_tool = 'searchProducts';

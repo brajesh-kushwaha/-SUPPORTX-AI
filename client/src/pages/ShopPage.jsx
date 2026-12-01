@@ -4,7 +4,7 @@ import { Search, SlidersHorizontal, ArrowLeftRight, X } from 'lucide-react';
 import api from '../services/api';
 import { ProductCard } from '../components/ProductCard';
 import { useStore } from '../context/StoreContext';
-import { formatINR } from '../data/catalogData';
+import { EXPRESS_FALLBACK_PRODUCTS, formatINR } from '../data/catalogData';
 
 const CATEGORIES = ['all', 'Audio', 'Wearables', 'Accessories', 'Smart Home'];
 
@@ -19,6 +19,30 @@ export function ShopPage({ onAskProductAI }) {
   const [sort, setSort] = useState(searchParams.get('sort') || 'rating');
   const [compareList, setCompareList] = useState([]);
 
+  function filterFallbackCatalog() {
+    let list = [...EXPRESS_FALLBACK_PRODUCTS];
+    const q = query.trim().toLowerCase();
+    if (q) {
+      list = list.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          (p.brand || '').toLowerCase().includes(q) ||
+          (p.category || '').toLowerCase().includes(q) ||
+          (p.description || '').toLowerCase().includes(q)
+      );
+    }
+    if (category !== 'all') {
+      list = list.filter((p) => (p.category || '').toLowerCase() === category.toLowerCase());
+    }
+    if (maxPrice) {
+      list = list.filter((p) => Number(p.price) <= Number(maxPrice));
+    }
+    if (sort === 'price_asc') list.sort((a, b) => a.price - b.price);
+    else if (sort === 'price_desc') list.sort((a, b) => b.price - a.price);
+    else list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+    return list;
+  }
+
   async function fetchProducts() {
     setLoading(true);
     try {
@@ -28,9 +52,14 @@ export function ShopPage({ onAskProductAI }) {
       if (maxPrice) params.set('maxPrice', maxPrice);
       if (sort) params.set('sort', sort);
       const res = await api.get(`/products?${params.toString()}`);
-      const list = res.data.products || [];
-      setProducts(list);
-      registerExpressProducts(list);
+      if (Array.isArray(res.data?.products)) {
+        setProducts(res.data.products);
+        registerExpressProducts(res.data.products);
+      } else {
+        setProducts(filterFallbackCatalog());
+      }
+    } catch {
+      setProducts(filterFallbackCatalog());
     } finally {
       setLoading(false);
     }

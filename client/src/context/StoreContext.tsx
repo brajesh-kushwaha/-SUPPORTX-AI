@@ -4,12 +4,14 @@ import api from '@/services/api';
 import {
   ComparisonResult,
   DEMO_FALLBACK_CATALOG,
+  EXPRESS_FALLBACK_PRODUCTS,
   ExpressProductShape,
   FASTAPI_URL,
   UnifiedProduct,
   formatINR,
   fromComparisonResult,
   fromExpressProduct,
+  matchFallbackCatalogForChat,
 } from '@/data/catalogData';
 import { SIMULATED_ORDERS_KEY } from '@/components/OrderProductModal';
 
@@ -119,6 +121,10 @@ function safeReadJson<T>(storage: Storage, key: string, fallback: T): T {
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [catalogMap, setCatalogMap] = useState<Record<string, UnifiedProduct>>(() => {
     const initial: Record<string, UnifiedProduct> = {};
+    for (const p of EXPRESS_FALLBACK_PRODUCTS) {
+      const u = fromExpressProduct(p);
+      initial[u.id] = u;
+    }
     for (const comp of DEMO_FALLBACK_CATALOG) {
       const u = fromComparisonResult(comp, DEMO_FALLBACK_CATALOG);
       initial[u.id] = u;
@@ -629,62 +635,51 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         else if (res.data?.conversationId) setChatConversationId(res.data.conversationId);
 
         const aiMsg = res.data?.aiMessage;
-        const msgProducts = aiMsg?.metadata?.products || res.data?.data?.products;
+        const msgProducts =
+          aiMsg?.metadata?.data?.products ||
+          aiMsg?.metadata?.products ||
+          res.data?.data?.products;
         if (Array.isArray(msgProducts)) {
           registerExpressProducts(msgProducts);
+        }
+
+        if (!aiMsg && !res.data?.reply) {
+          throw new Error('Non-API response');
         }
 
         const assistantMsg: PersistentChatMessage = {
           id: aiMsg?.id || `a-${Date.now()}`,
           sender: 'assistant',
           text: aiMsg?.content || res.data?.reply || 'Response received.',
-          intent: aiMsg?.metadata?.intent || res.data?.intent,
-          sentiment: aiMsg?.metadata?.sentiment || res.data?.sentiment,
-          urgency: aiMsg?.metadata?.urgency || res.data?.urgency,
+          intent: aiMsg?.metadata?.understanding?.intent || aiMsg?.metadata?.intent || res.data?.intent,
+          sentiment: aiMsg?.metadata?.understanding?.sentiment || aiMsg?.metadata?.sentiment || res.data?.sentiment,
+          urgency: aiMsg?.metadata?.understanding?.priority || aiMsg?.metadata?.urgency || res.data?.urgency,
           agentFlow: aiMsg?.agent_name
             ? [aiMsg.agent_name]
             : res.data?.agentFlow || ['SupportX Multi-Agent AI'],
-          data: aiMsg?.metadata || res.data?.data,
+          data: aiMsg?.metadata?.data || aiMsg?.metadata || res.data?.data,
           productContextId: ctxProduct?.id || null,
           createdAt: new Date().toISOString(),
         };
         setChatMessages((prev) => [...prev, assistantMsg]);
-      } catch (err: any) {
+      } catch {
         if (ctxProduct) {
           const fallbackReply = buildLocalProductAnswer(trimmed, ctxProduct);
           setChatMessages((prev) => [...prev, fallbackReply]);
         } else {
-          // Try FastAPI ADK chat fallback or catalog keyword search
-          try {
-            const adk = await axios.post(
-              `${FASTAPI_URL}/api/chat`,
-              { message: trimmed, conversation_id: chatConversationId },
-              { timeout: 4000 }
-            );
-            const matchedProducts = products.filter((p) =>
-              p.name.toLowerCase().includes(trimmed.toLowerCase())
-            );
-            setChatMessages((prev) => [
-              ...prev,
-              {
-                id: `a-${Date.now()}`,
-                sender: 'assistant',
-                text: adk.data?.reply || 'Here is what I found from SupportX ADK.',
-                agentFlow: [adk.data?.delegated_agent || 'SupportX ADK Agent'],
-                data: matchedProducts.length > 0 ? { products: matchedProducts.slice(0, 3) } : undefined,
-                createdAt: new Date().toISOString(),
-              },
-            ]);
-          } catch {
-            setChatMessages((prev) => [
-              ...prev,
-              {
-                id: `e-${Date.now()}`,
-                sender: 'assistant',
-                text: err?.message || 'Unable to reach AI Support backend right now. Please try again.',
-              },
-            ]);
-          }
+          const localCatalogMatch = matchFallbackCatalogForChat(trimmed);
+          setChatMessages((prev) => [
+            ...prev,
+            {
+              id: `a-${Date.now()}`,
+              sender: 'assistant',
+              text: localCatalogMatch.reply,
+              intent: 'product_recommendation',
+              agentFlow: ['Sales Assistant Agent', 'Catalog Index'],
+              data: { products: localCatalogMatch.products },
+              createdAt: new Date().toISOString(),
+            },
+          ]);
         }
       } finally {
         setChatLoading(false);

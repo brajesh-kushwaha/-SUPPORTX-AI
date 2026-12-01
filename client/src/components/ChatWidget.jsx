@@ -19,6 +19,7 @@ import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { StatusBadge } from './StatusBadge';
 import { OrderProductModal } from './OrderProductModal';
+import { matchFallbackCatalogForChat } from '../data/catalogData';
 
 const FLOATING_CHAT_KEY = 'supportx_floating_chat_v1';
 const FLOATING_CONV_KEY = 'supportx_floating_conv_v1';
@@ -28,11 +29,12 @@ const DEFAULT_AI_WELCOME = {
   sender: 'ai',
   agent_name: 'Agent Orchestrator',
   content:
-    'Hi! I am **SupportX AI**, powered by 5 specialized agents connected to our live order, product, ticket, and policy database.\nAsk me to track orders, recommend products, initiate cancellations/returns, or escalate to a human specialist.',
+    'Hi! I am **SupportX AI**, powered by 5 specialized agents connected to our live order, product, ticket, and policy database.\nAsk me for a list of products, track orders, recommend items under a budget, or escalate to a human specialist.',
   metadata: {},
 };
 
 const STARTER_PROMPTS = [
+  'Give me a list of products',
   'I need wireless headphones under ₹3,000',
   'Where is my order SX-2026-1001?',
   'Cancel my order SX-2026-1003',
@@ -140,19 +142,25 @@ export function ChatInterface({ embedded = false, initialPrompt = '', onClearIni
         confirmAction: confirmAction || undefined,
       });
 
+      if (!res.data?.aiMessage) {
+        throw new Error('Non-API response');
+      }
       if (res.data.conversation?.id) {
         setConversationId(res.data.conversation.id);
       }
       setMessages((prev) => [...prev, res.data.aiMessage]);
-    } catch (err) {
+    } catch {
+      const fallback = matchFallbackCatalogForChat(trimmed);
       setMessages((prev) => [
         ...prev,
         {
-          id: `err-${Date.now()}`,
+          id: `ai-fb-${Date.now()}`,
           sender: 'ai',
-          agent_name: 'System',
-          content: `⚠️ ${err.message}`,
-          metadata: {},
+          agent_name: 'Sales Assistant Agent',
+          content: fallback.reply,
+          metadata: {
+            data: { products: fallback.products },
+          },
         },
       ]);
     } finally {

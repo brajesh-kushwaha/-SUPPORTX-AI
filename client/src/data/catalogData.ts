@@ -523,3 +523,198 @@ export function formatINR(amount?: number | null, currency = 'INR'): string {
   const symbol = currency === 'USD' ? '$' : '₹';
   return `${symbol}${Number(amount).toLocaleString('en-IN')}`;
 }
+
+export const EXPRESS_FALLBACK_PRODUCTS: ExpressProductShape[] = [
+  {
+    id: '22222222-2222-2222-2222-222222222201',
+    name: 'boAt Rockerz 550 ANC Wireless Headphones',
+    brand: 'boAt',
+    category: 'Audio',
+    description: 'Over-ear wireless Bluetooth 5.3 headphones with 40dB Hybrid ANC, 50mm drivers, and 45-hour playback.',
+    price: 2499,
+    mrp: 4999,
+    stock_quantity: 34,
+    rating: 4.6,
+    review_count: 1284,
+    features: ['40dB Active Noise Cancellation', '45 Hours Battery', 'Bluetooth 5.3'],
+    specs: { driver: '50mm', battery: '45h', bluetooth: '5.3', weight: '245g' },
+    image_url: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
+  },
+  {
+    id: '22222222-2222-2222-2222-222222222202',
+    name: 'Soundcore Q20i Hybrid ANC Headphones',
+    brand: 'Anker Soundcore',
+    category: 'Audio',
+    description: 'Hi-Res wireless over-ear headphones with BassUp technology, transparency mode, and multipoint connectivity.',
+    price: 2899,
+    mrp: 5499,
+    stock_quantity: 18,
+    rating: 4.8,
+    review_count: 940,
+    features: ['Hi-Res Audio', '40h ANC Playtime', 'Multipoint Bluetooth'],
+    specs: { driver: '40mm', battery: '40h ANC / 60h Normal', bluetooth: '5.0', weight: '259g' },
+    image_url: 'https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=600&q=80',
+  },
+  {
+    id: '22222222-2222-2222-2222-222222222203',
+    name: 'Sony WH-CH720N Noise Cancelling Headphones',
+    brand: 'Sony',
+    category: 'Audio',
+    description: 'Lightweight wireless ANC headphones powered by Sony Integrated Processor V1 with crystal-clear voice pickup.',
+    price: 8990,
+    mrp: 14990,
+    stock_quantity: 12,
+    rating: 4.9,
+    review_count: 2110,
+    features: ['Sony V1 Processor ANC', '35 Hours Battery', '192g Ultra Light'],
+    specs: { driver: '30mm', battery: '35h', bluetooth: '5.2', weight: '192g' },
+    image_url: 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=600&q=80',
+  },
+  {
+    id: '22222222-2222-2222-2222-222222222204',
+    name: 'Noise Buds VS104 Pro TWS Earbuds',
+    brand: 'Noise',
+    category: 'Audio',
+    description: 'True wireless earbuds with Quad Mic ENC, 40-hour total playtime, and 45ms low-latency gaming mode.',
+    price: 1499,
+    mrp: 3499,
+    stock_quantity: 65,
+    rating: 4.4,
+    review_count: 3420,
+    features: ['Quad Mic ENC', '40h Total Playtime', 'Instacharge 10m=150m'],
+    specs: { driver: '14.2mm', battery: '40h', bluetooth: '5.3', water_resistance: 'IPX5' },
+    image_url: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=600&q=80',
+  },
+  {
+    id: '22222222-2222-2222-2222-222222222205',
+    name: 'Amazfit GTS 4 Mini Smart Watch',
+    brand: 'Amazfit',
+    category: 'Wearables',
+    description: 'Ultra-slim AMOLED smartwatch with built-in 5-satellite GPS, 120+ sports modes, and 15-day battery life.',
+    price: 6999,
+    mrp: 10999,
+    stock_quantity: 22,
+    rating: 4.7,
+    review_count: 780,
+    features: ['1.65-inch AMOLED', 'Built-in GPS', '15-Day Battery'],
+    specs: { display: '1.65 AMOLED', battery: '15 days', water_resistance: '5 ATM', gps: '5-Satellite' },
+    image_url: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80',
+  },
+  {
+    id: '22222222-2222-2222-2222-222222222206',
+    name: 'Fire-Boltt Phoenix AMOLED Smartwatch',
+    brand: 'Fire-Boltt',
+    category: 'Wearables',
+    description: 'Bluetooth calling smartwatch with stainless steel design, 1.43-inch AMOLED display, and AI voice assistant.',
+    price: 2199,
+    mrp: 7999,
+    stock_quantity: 41,
+    rating: 4.3,
+    review_count: 1890,
+    features: ['1.43-inch AMOLED', 'Bluetooth Calling', '110+ Sports Modes'],
+    specs: { display: '1.43 AMOLED', battery: '7 days', water_resistance: 'IP68' },
+    image_url: 'https://images.unsplash.com/photo-1579586337278-3befd40fd17a?auto=format&fit=crop&w=600&q=80',
+  },
+  {
+    id: '22222222-2222-2222-2222-222222222207',
+    name: 'Keychron K2 V2 Wireless Mechanical Keyboard',
+    brand: 'Keychron',
+    category: 'Accessories',
+    description: 'Compact 75% hot-swappable wireless mechanical keyboard with Gateron Brown switches for Mac and Windows.',
+    price: 7499,
+    mrp: 8999,
+    stock_quantity: 15,
+    rating: 4.9,
+    review_count: 612,
+    features: ['Hot-Swappable', 'Gateron Brown Switches', 'Connects 3 Devices'],
+    specs: { layout: '75%', switches: 'Gateron Brown', connectivity: 'Bluetooth 5.1 / USB-C' },
+    image_url: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80',
+  },
+  {
+    id: '22222222-2222-2222-2222-222222222208',
+    name: 'Logitech MX Master 3S Wireless Mouse',
+    brand: 'Logitech',
+    category: 'Accessories',
+    description: 'Ergonomic productivity mouse with 8000 DPI Darkfield sensor, quiet clicks, and MagSpeed electromagnetic scroll.',
+    price: 8995,
+    mrp: 10995,
+    stock_quantity: 19,
+    rating: 4.9,
+    review_count: 1520,
+    features: ['8000 DPI Track-on-Glass', 'Quiet Clicks', 'MagSpeed Scroll'],
+    specs: { dpi: '8000', battery: '70 days', connectivity: 'Logi Bolt / Bluetooth' },
+    image_url: 'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=600&q=80',
+  },
+  {
+    id: '22222222-2222-2222-2222-222222222209',
+    name: 'Anker 65W GaN Prime 3-Port Fast Charger',
+    brand: 'Anker',
+    category: 'Accessories',
+    description: 'Compact GaN II 3-port USB-C & USB-A wall charger with PowerIQ 4.0 dynamic power distribution for laptops & phones.',
+    price: 2799,
+    mrp: 4499,
+    stock_quantity: 47,
+    rating: 4.8,
+    review_count: 530,
+    features: ['65W GaN II', '2x USB-C + 1x USB-A', 'ActiveShield 2.0'],
+    specs: { wattage: '65W', ports: '3', tech: 'GaN II' },
+    image_url: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=600&q=80',
+  },
+  {
+    id: '22222222-2222-2222-2222-222222222210',
+    name: 'Philips Smart Wi-Fi LED Desk Lamp',
+    brand: 'Philips',
+    category: 'Smart Home',
+    description: 'EyeComfort stepless dimming desk lamp with tunable warm-to-cool white presets and app/voice control.',
+    price: 2499,
+    mrp: 3495,
+    stock_quantity: 0,
+    rating: 4.5,
+    review_count: 410,
+    features: ['Wi-Fi & Voice Control', 'EyeComfort Flicker-Free', 'Stepless Dimming'],
+    specs: { power: '9W LED', connectivity: 'Wi-Fi 2.4GHz', lumens: '800 lm' },
+    image_url: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=600&q=80',
+  },
+];
+
+export function matchFallbackCatalogForChat(message: string): {
+  reply: string;
+  products: ExpressProductShape[];
+} {
+  const lower = message.toLowerCase();
+  const priceMatch = message.match(/(?:under|below|less than|within|max|budget|upto|up to)\s*[₹rs.\s]*([\d,]+)/i);
+  const maxPrice = priceMatch ? Number(priceMatch[1].replace(/,/g, '')) : null;
+
+  let candidates = EXPRESS_FALLBACK_PRODUCTS.filter((p) => (p.stock_quantity ?? 0) > 0);
+  if (maxPrice) {
+    candidates = candidates.filter((p) => p.price <= maxPrice);
+  }
+  if (/headphone|earbud|audio|anc|tws/i.test(lower)) {
+    candidates = candidates.filter((p) => p.category === 'Audio');
+  } else if (/watch|smartwatch|wearable/i.test(lower)) {
+    candidates = candidates.filter((p) => p.category === 'Wearables');
+  } else if (/keyboard|mouse|charger|accessor/i.test(lower)) {
+    candidates = candidates.filter((p) => p.category === 'Accessories');
+  } else if (/lamp|smart home/i.test(lower)) {
+    candidates = EXPRESS_FALLBACK_PRODUCTS.filter((p) => p.category === 'Smart Home');
+  }
+
+  if (candidates.length === 0) {
+    candidates = EXPRESS_FALLBACK_PRODUCTS.filter((p) => (p.stock_quantity ?? 0) > 0);
+  }
+
+  const chosen = candidates.slice(0, 6);
+  const lines = chosen.map((p, idx) => {
+    const feats = (p.features || []).slice(0, 3).join(' • ');
+    return (
+      `${idx + 1}. **${p.name}** (${p.brand}) — **₹${p.price.toLocaleString('en-IN')}** (MRP ₹${(p.mrp || p.price).toLocaleString('en-IN')}, Rating: ${p.rating}★, Stock: ${p.stock_quantity} left)\n` +
+      `   ${p.description}\n` +
+      `   *Key Highlights:* ${feats}`
+    );
+  });
+
+  return {
+    reply: `Here is the matching list of products${maxPrice ? ` under ₹${maxPrice.toLocaleString('en-IN')}` : ''} from our catalog:\n\n${lines.join('\n\n')}`,
+    products: chosen,
+  };
+}

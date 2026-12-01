@@ -51,7 +51,8 @@ export async function runSalesAssistantAgent({ understanding, message }) {
     };
   }
 
-  const topProducts = products.slice(0, compare_mode ? 3 : 4);
+  const wantsList = /\b(list|all|catalog|give me|show me)\b/i.test(message) && !max_price && !category && !product_keywords;
+  const topProducts = products.slice(0, compare_mode ? 3 : wantsList ? 6 : 4);
 
   const fallbackSalesText = () => {
     const intro = outOfStockMatches.length

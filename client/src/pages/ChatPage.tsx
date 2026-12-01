@@ -15,6 +15,7 @@ import { useStore } from '@/context/StoreContext';
 import { formatINR } from '@/data/catalogData';
 
 const QUICK_AI_PROMPTS = [
+  'Give me a list of products',
   'Find wireless headphones under ₹3,000',
   'Where is my order SX-2026-1001?',
   'Show me iPhone 16 lowest prices',

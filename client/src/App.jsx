@@ -51,6 +51,7 @@ function AppLayout() {
             <Route path="/tickets" element={<SupportPortalPage />} />
             <Route path="/support" element={<SupportPortalPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/analytics" element={<AdminDashboardPage />} />
             <Route path="/agent-dashboard" element={<AdminDashboardPage />} />
             <Route path="/admin" element={<AdminDashboardPage />} />
             <Route path="/admin-dashboard" element={<AdminDashboardPage />} />

@@ -32,7 +32,7 @@ export function Navbar() {
     { to: '/orders', label: 'Orders', icon: Package },
     { to: '/chat', label: 'AI Chat', icon: MessageSquare },
     { to: '/tickets', label: 'Tickets', icon: LifeBuoy },
-    { to: '/admin', label: 'Analytics & Admin', icon: ShieldCheck },
+    { to: '/analytics', label: 'Analytics', icon: ShieldCheck },
     { to: '/profile', label: 'Settings & Profile', icon: User },
   ];
 
@@ -43,7 +43,10 @@ export function Navbar() {
     (path === '/compare' && location.pathname.startsWith('/compare/')) ||
     (path === '/orders' && (location.pathname.startsWith('/orders/') || location.pathname === '/customer-dashboard')) ||
     (path === '/tickets' && location.pathname === '/support') ||
-    (path === '/admin' && (location.pathname === '/agent-dashboard' || location.pathname === '/admin-dashboard'));
+    (path === '/analytics' &&
+      (location.pathname === '/admin' ||
+        location.pathname === '/agent-dashboard' ||
+        location.pathname === '/admin-dashboard'));
 
   return (
     <>

@@ -69,6 +69,9 @@ export function ComparePage() {
       if (activeMax) params.set('max_price', activeMax);
       params.set('sort', sort);
 
+      if (!FASTAPI_URL) {
+        throw new Error('FastAPI URL not configured');
+      }
       const res = await axios.get(`${FASTAPI_URL}/api/products/search?${params.toString()}`, {
         timeout: 4500,
       });

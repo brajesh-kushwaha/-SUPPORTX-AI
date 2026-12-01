@@ -245,13 +245,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             registerExpressProducts(res.data.products);
           }
         }),
-        axios
-          .get(`${FASTAPI_URL}/api/products?page=1&page_size=50`, { timeout: 3500 })
-          .then((res) => {
-            if (active && Array.isArray(res.data?.products)) {
-              registerComparisonProducts(res.data.products);
-            }
-          }),
+        FASTAPI_URL
+          ? axios
+              .get(`${FASTAPI_URL}/api/products?page=1&page_size=50`, { timeout: 3500 })
+              .then((res) => {
+                if (active && Array.isArray(res.data?.products)) {
+                  registerComparisonProducts(res.data.products);
+                }
+              })
+          : Promise.resolve(),
       ]);
       if (active) setLoadingCatalog(false);
     }
@@ -321,15 +323,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
 
       // Direct FastAPI lookup
-      try {
-        const res = await axios.get(`${FASTAPI_URL}/api/products/${productId}`, { timeout: 3500 });
-        if (res.data?.product?.id) {
-          const unified = fromComparisonResult(res.data);
-          setCatalogMap((prev) => ({ ...prev, [unified.id]: unified }));
-          return unified;
+      if (FASTAPI_URL) {
+        try {
+          const res = await axios.get(`${FASTAPI_URL}/api/products/${productId}`, { timeout: 3500 });
+          if (res.data?.product?.id) {
+            const unified = fromComparisonResult(res.data);
+            setCatalogMap((prev) => ({ ...prev, [unified.id]: unified }));
+            return unified;
+          }
+        } catch {
+          // Fallback to Express catalog refresh
         }
-      } catch {
-        // Fallback to Express catalog refresh
       }
 
       try {

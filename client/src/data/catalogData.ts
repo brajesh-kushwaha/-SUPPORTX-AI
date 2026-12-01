@@ -94,7 +94,9 @@ export interface UnifiedProduct {
   shopifyHandle?: string;
 }
 
-export const FASTAPI_URL = import.meta.env.VITE_FASTAPI_URL || 'http://localhost:8000';
+export const FASTAPI_URL =
+  import.meta.env.VITE_FASTAPI_URL ||
+  (import.meta.env.DEV ? 'http://localhost:8000' : '');
 
 export const DEMO_FALLBACK_CATALOG: ComparisonResult[] = [
   {

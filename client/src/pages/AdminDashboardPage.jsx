@@ -95,7 +95,7 @@ const SIMULATED_ADMIN_DATA = {
 };
 
 export function AdminDashboardPage() {
-  const { user, isStaff, login } = useAuth();
+  const { user, isStaff } = useAuth();
   const [tab, setTab] = useState('tickets'); // tickets | approvals | analytics | logs
   const [analytics, setAnalytics] = useState(null);
   const [tickets, setTickets] = useState([]);
@@ -206,29 +206,7 @@ export function AdminDashboardPage() {
   }
 
   if (!isStaff) {
-    return (
-      <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
-        <AlertTriangle className="w-10 h-10 text-[#101D3A] mx-auto" />
-        <h1 className="text-xl font-bold text-[#101D3A]">Staff Authorization Required</h1>
-        <p className="text-sm text-slate-500">
-          Sign in with a Support Agent or Business Admin account to access the operations console.
-        </p>
-        <div className="flex flex-wrap justify-center gap-3 pt-2">
-          <button
-            onClick={() => login('admin@supportx.ai', 'SupportX@123')}
-            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#8B2CF5] via-[#4775FF] to-[#06D6E8] hover:brightness-110 text-white shadow-sm shadow-cyan-500/20 text-xs font-semibold transition"
-          >
-            Quick Demo Admin (Meera)
-          </button>
-          <button
-            onClick={() => login('agent@supportx.ai', 'SupportX@123')}
-            className="px-4 py-2.5 rounded-xl bg-gradient-to-br from-[#101D3A] via-[#13284D] to-[#17365A] hover:brightness-110 text-white text-xs font-semibold transition"
-          >
-            Quick Demo Agent (Rohan)
-          </button>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   const kpis = analytics?.kpis || {};

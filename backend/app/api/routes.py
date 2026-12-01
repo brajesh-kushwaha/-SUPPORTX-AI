@@ -14,7 +14,8 @@ from app.core.security import (
     require_roles,
     verify_password,
 )
-from app.models.db_models import ComparisonRecord, Conversation, Order, Product, SupportTicket, User
+from uuid import uuid4
+from app.models.db_models import ComparisonRecord, Conversation, Order, Product, SupportTicket, User, WishlistItem
 from app.schemas.schemas import (
     AgentRunRequest,
     AuthResponse,
@@ -23,11 +24,13 @@ from app.schemas.schemas import (
     CollectRequest,
     CompareRequest,
     CreateTicketRequest,
+    DemoOrderCreateRequest,
     LoginRequest,
     RecommendationRequest,
     RegisterRequest,
     UpdateTicketRequest,
     UserOut,
+    WishlistAddRequest,
 )
 from app.agents.adk_orchestrator import run_adk_orchestration
 from app.services.analytics_service import get_admin_analytics
@@ -85,6 +88,48 @@ def me(user: User = Depends(get_current_user)):
 
 
 # ---------------- PRODUCTS & BRIGHT DATA ----------------
+@router.get("/api/products")
+async def list_products(
+    q: str = Query(default="", max_length=200),
+    brand: Optional[str] = None,
+    category: Optional[str] = None,
+    min_price: Optional[float] = None,
+    max_price: Optional[float] = None,
+    marketplace: Optional[str] = None,
+    min_rating: Optional[float] = None,
+    in_stock: bool = False,
+    sort: str = "lowest_price",
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=24, ge=1, le=100),
+    db: Session = Depends(get_db),
+):
+    res = await search_products_engine(
+        db=db,
+        query=q,
+        brand=brand,
+        category=category,
+        min_price=min_price,
+        max_price=max_price,
+        marketplace=marketplace,
+        min_rating=min_rating,
+        in_stock_only=in_stock,
+        sort_by=sort,
+        trigger_live_if_stale=False,
+    )
+    items = res.get("results", [])
+    total = len(items)
+    start = (page - 1) * page_size
+    end = start + page_size
+    return {
+        "products": items[start:end],
+        "results": items[start:end],
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+        "data_source": res.get("data_source", "cached"),
+    }
+
+
 @router.get("/api/products/search")
 async def search_products(
     q: str = Query(default="", max_length=200),
@@ -120,6 +165,82 @@ def get_product(product_id: str, db: Session = Depends(get_db)):
     if not product:
         raise HTTPException(status_code=404, detail="Product not found.")
     return build_price_comparison(db, product, save_record=False)
+
+
+@router.get("/api/products/{product_id}/offers")
+def get_product_offers(
+    product_id: str,
+    marketplace: Optional[str] = None,
+    db: Session = Depends(get_db),
+):
+    product = db.query(Product).filter(Product.id == product_id).first()
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found.")
+    mp_filter = [m.strip() for m in marketplace.split(",") if m.strip()] if marketplace else None
+    comparison = build_price_comparison(db, product, marketplace_filter=mp_filter, save_record=False)
+    offers = comparison.get("offers", [])
+    return {
+        "product_id": product.id,
+        "product": comparison.get("product"),
+        "canonical_name": product.canonical_name,
+        "brand": product.brand,
+        "model": product.model,
+        "offers": offers,
+        "summary": comparison.get("summary"),
+        "checked_sources_count": len(offers),
+    }
+
+
+@router.get("/api/products/{product_id}/recommendations")
+async def get_product_recommendations(product_id: str, db: Session = Depends(get_db)):
+    product = db.query(Product).filter(Product.id == product_id).first()
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found.")
+    current_comp = build_price_comparison(db, product, save_record=False)
+    current_best = (current_comp.get("summary") or {}).get("best_total_cost")
+    res = await search_products_engine(
+        db=db,
+        query="",
+        category=product.category,
+        sort_by="lowest_price",
+    )
+    recs = [item for item in res.get("results", []) if (item.get("product") or {}).get("id") != product.id]
+    cheaper = [
+        item for item in recs
+        if current_best is not None and ((item.get("summary") or {}).get("best_total_cost") or 1e12) < current_best
+    ]
+    return {
+        "product_id": product.id,
+        "cheaper_alternatives": cheaper[:4],
+        "recommendations": (cheaper or recs)[:4],
+    }
+
+
+@router.get("/api/products/{product_id}/related")
+async def get_related_products(product_id: str, db: Session = Depends(get_db)):
+    product = db.query(Product).filter(Product.id == product_id).first()
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found.")
+    same_cat = (
+        db.query(Product)
+        .filter(Product.category == product.category, Product.id != product.id)
+        .limit(6)
+        .all()
+    )
+    if len(same_cat) < 3:
+        extra = (
+            db.query(Product)
+            .filter(Product.id != product.id)
+            .limit(6)
+            .all()
+        )
+        seen = {p.id for p in same_cat}
+        for p in extra:
+            if p.id not in seen:
+                same_cat.append(p)
+                seen.add(p.id)
+    related = [build_price_comparison(db, p, save_record=False) for p in same_cat[:4]]
+    return {"product_id": product.id, "related": related}
 
 
 @router.post("/api/products/collect")
@@ -253,6 +374,55 @@ async def run_agents(
 
 
 # ---------------- ORDERS ----------------
+@router.post("/api/orders", status_code=status.HTTP_201_CREATED)
+def create_demo_order(
+    payload: DemoOrderCreateRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    ext_id = f"SX-DEMO-{str(uuid4())[:6].upper()}"
+    total = round(float(payload.unit_price) * int(payload.quantity), 2)
+    label_name = f"{payload.product_name} ({payload.variant})" if payload.variant else payload.product_name
+    order = Order(
+        user_id=user.id,
+        external_order_id=ext_id,
+        product_name=label_name,
+        product_image=payload.product_image,
+        seller_name=payload.seller_name,
+        total_amount=total,
+        currency=payload.currency,
+        order_status="Confirmed",
+        payment_status="Demo Paid",
+        tracking_id=f"TRK-{ext_id}",
+        estimated_delivery="3-5 business days (Demo)",
+        return_status="None",
+        is_mock=True,
+    )
+    db.add(order)
+    db.commit()
+    db.refresh(order)
+    data = {
+        "id": order.id,
+        "order_id": order.external_order_id,
+        "product_id": payload.product_id,
+        "product_name": order.product_name,
+        "product_image": order.product_image,
+        "seller_name": order.seller_name,
+        "variant": payload.variant,
+        "quantity": payload.quantity,
+        "total_amount": order.total_amount,
+        "currency": order.currency,
+        "order_status": order.order_status,
+        "payment_status": order.payment_status,
+        "tracking_id": order.tracking_id,
+        "estimated_delivery": order.estimated_delivery,
+        "return_status": order.return_status,
+        "is_mock": order.is_mock,
+        "created_at": order.created_at.isoformat(),
+    }
+    return {"order": data, **data}
+
+
 @router.get("/api/orders")
 def list_orders(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     orders = list_orders_for_user(db, user)
@@ -286,14 +456,17 @@ def get_order(order_id: str, user: User = Depends(get_current_user), db: Session
         "id": o.id,
         "order_id": o.external_order_id,
         "product_name": o.product_name,
+        "product_image": o.product_image,
         "seller_name": o.seller_name,
         "total_amount": o.total_amount,
+        "currency": o.currency,
         "order_status": o.order_status,
         "payment_status": o.payment_status,
         "tracking_id": o.tracking_id,
         "estimated_delivery": o.estimated_delivery,
         "return_status": o.return_status,
         "is_mock": o.is_mock,
+        "created_at": o.created_at.isoformat(),
     }
 
 
@@ -375,6 +548,65 @@ def patch_ticket(
         "status": t.status,
         "resolution_notes": t.resolution_notes,
     }
+
+
+# ---------------- WISHLIST ----------------
+@router.get("/api/wishlist")
+def get_wishlist(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    rows = (
+        db.query(WishlistItem)
+        .filter(WishlistItem.user_id == user.id)
+        .order_by(WishlistItem.created_at.desc())
+        .all()
+    )
+    items = []
+    for row in rows:
+        product = db.query(Product).filter(Product.id == row.product_id).first()
+        if product:
+            comp = build_price_comparison(db, product, save_record=False)
+            comp["wishlist_item_id"] = row.id
+            comp["added_at"] = row.created_at.isoformat()
+            items.append(comp)
+    return {"items": items, "product_ids": [(item.get("product") or {}).get("id") for item in items]}
+
+
+@router.post("/api/wishlist", status_code=status.HTTP_201_CREATED)
+def add_to_wishlist(
+    payload: WishlistAddRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    product = db.query(Product).filter(Product.id == payload.product_id).first()
+    if not product:
+        raise HTTPException(status_code=404, detail="Product not found.")
+    existing = (
+        db.query(WishlistItem)
+        .filter(WishlistItem.user_id == user.id, WishlistItem.product_id == payload.product_id)
+        .first()
+    )
+    if not existing:
+        existing = WishlistItem(user_id=user.id, product_id=payload.product_id)
+        db.add(existing)
+        db.commit()
+        db.refresh(existing)
+    return {"status": "saved", "product_id": payload.product_id, "wishlist_item_id": existing.id}
+
+
+@router.delete("/api/wishlist/{product_id}")
+def remove_from_wishlist(
+    product_id: str,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    row = (
+        db.query(WishlistItem)
+        .filter(WishlistItem.user_id == user.id, WishlistItem.product_id == product_id)
+        .first()
+    )
+    if row:
+        db.delete(row)
+        db.commit()
+    return {"status": "removed", "product_id": product_id}
 
 
 # ---------------- ADMIN ANALYTICS ----------------

@@ -76,3 +76,18 @@ class AgentRunRequest(BaseModel):
 class CheckoutConfirmRequest(BaseModel):
     listing_id: str
     confirmed: bool = False
+
+
+class WishlistAddRequest(BaseModel):
+    product_id: str
+
+
+class DemoOrderCreateRequest(BaseModel):
+    product_id: Optional[str] = None
+    product_name: str = Field(..., min_length=2, max_length=255)
+    product_image: Optional[str] = None
+    seller_name: str = Field(default="SupportX Verified Seller", max_length=120)
+    variant: Optional[str] = Field(default=None, max_length=120)
+    quantity: int = Field(default=1, ge=1, le=20)
+    unit_price: float = Field(..., gt=0)
+    currency: str = Field(default="INR", max_length=10)

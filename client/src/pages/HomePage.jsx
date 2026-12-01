@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import { ProductCard } from '../components/ProductCard';
+import { useStore } from '../context/StoreContext';
+import { formatINR } from '../data/catalogData';
 
 const AGENTS = [
   {
@@ -47,12 +49,20 @@ const AGENTS = [
 ];
 
 export function HomePage({ onAskProductAI }) {
+  const { recentlyViewed, registerExpressProducts } = useStore();
   const [products, setProducts] = useState([]);
   const [faqs, setFaqs] = useState([]);
   const [health, setHealth] = useState(null);
 
   useEffect(() => {
-    api.get('/products?sort=rating').then((r) => setProducts(r.data.products.slice(0, 4))).catch(() => {});
+    api
+      .get('/products?sort=rating')
+      .then((r) => {
+        const all = r.data.products || [];
+        registerExpressProducts(all);
+        setProducts(all.slice(0, 4));
+      })
+      .catch(() => {});
     api.get('/faqs').then((r) => setFaqs(r.data.faqs.slice(0, 4))).catch(() => {});
     api.get('/health').then((r) => setHealth(r.data)).catch(() => {});
   }, []);
@@ -146,6 +156,38 @@ export function HomePage({ onAskProductAI }) {
           ))}
         </div>
       </section>
+
+      {/* Recently Viewed */}
+      {recentlyViewed.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-2xl font-bold text-slate-900">Recently Viewed Products</h2>
+            <Link to="/wishlist" className="text-sm font-semibold text-indigo-600 hover:underline">
+              Saved Wishlist
+            </Link>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {recentlyViewed.slice(0, 4).map((item) => (
+              <Link
+                key={item.id}
+                to={`/products/${encodeURIComponent(item.id)}`}
+                className="bg-white rounded-2xl border border-slate-200 p-4 hover:shadow-md hover:border-indigo-300 transition space-y-2"
+              >
+                <div className="aspect-[4/3] rounded-xl bg-slate-100 overflow-hidden">
+                  {item.images[0] ? (
+                    <img src={item.images[0]} alt={item.name} className="w-full h-full object-cover" />
+                  ) : null}
+                </div>
+                <p className="text-xs font-semibold uppercase text-indigo-600">{item.brand}</p>
+                <p className="text-sm font-bold text-slate-900 line-clamp-2">{item.name}</p>
+                <p className="text-base font-extrabold text-slate-900">
+                  {formatINR(item.currentPrice, item.currency)}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* FAQs */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">

@@ -1,17 +1,22 @@
 import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Search, SlidersHorizontal, ArrowLeftRight, X } from 'lucide-react';
 import api from '../services/api';
 import { ProductCard } from '../components/ProductCard';
+import { useStore } from '../context/StoreContext';
+import { formatINR } from '../data/catalogData';
 
 const CATEGORIES = ['all', 'Audio', 'Wearables', 'Accessories', 'Smart Home'];
 
 export function ShopPage({ onAskProductAI }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { recentlyViewed, registerExpressProducts } = useStore();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('all');
-  const [maxPrice, setMaxPrice] = useState('');
-  const [sort, setSort] = useState('rating');
+  const [query, setQuery] = useState(searchParams.get('q') || '');
+  const [category, setCategory] = useState(searchParams.get('category') || 'all');
+  const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') || '');
+  const [sort, setSort] = useState(searchParams.get('sort') || 'rating');
   const [compareList, setCompareList] = useState([]);
 
   async function fetchProducts() {
@@ -23,11 +28,23 @@ export function ShopPage({ onAskProductAI }) {
       if (maxPrice) params.set('maxPrice', maxPrice);
       if (sort) params.set('sort', sort);
       const res = await api.get(`/products?${params.toString()}`);
-      setProducts(res.data.products);
+      const list = res.data.products || [];
+      setProducts(list);
+      registerExpressProducts(list);
     } finally {
       setLoading(false);
     }
   }
+
+  useEffect(() => {
+    const nextParams = new URLSearchParams();
+    if (query) nextParams.set('q', query);
+    if (category !== 'all') nextParams.set('category', category);
+    if (maxPrice) nextParams.set('maxPrice', maxPrice);
+    if (sort) nextParams.set('sort', sort);
+    setSearchParams(nextParams, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, category, maxPrice, sort]);
 
   useEffect(() => {
     fetchProducts();
@@ -194,6 +211,35 @@ export function ShopPage({ onAskProductAI }) {
             />
           ))}
         </div>
+      )}
+      {recentlyViewed.length > 0 && (
+        <section className="space-y-4 pt-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold text-slate-900">Recently Viewed Products</h2>
+            <Link to="/wishlist" className="text-xs font-semibold text-indigo-600 hover:underline">
+              View Wishlist
+            </Link>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            {recentlyViewed.slice(0, 5).map((item) => (
+              <Link
+                key={item.id}
+                to={`/products/${encodeURIComponent(item.id)}`}
+                className="bg-white rounded-2xl border border-slate-200 p-3 hover:border-indigo-300 transition space-y-2"
+              >
+                <div className="aspect-[4/3] rounded-xl bg-slate-100 overflow-hidden">
+                  {item.images[0] ? (
+                    <img src={item.images[0]} alt={item.name} className="w-full h-full object-cover" />
+                  ) : null}
+                </div>
+                <p className="text-xs font-bold text-slate-900 line-clamp-2">{item.name}</p>
+                <p className="text-sm font-extrabold text-indigo-700">
+                  {formatINR(item.currentPrice, item.currency)}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
       )}
     </div>
   );

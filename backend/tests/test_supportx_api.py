@@ -172,3 +172,68 @@ def test_adk_agents_orders_tickets_and_escalation(client):
     )
     assert upd.status_code == 200
     assert upd.json()["status"] == "Resolved"
+
+
+# 7. Product List, Offers, Related, Wishlist & Demo Order Endpoints
+def test_product_details_offers_related_wishlist_and_demo_order(client):
+    aarav_token = _login(client, "aarav@customer.com")
+
+    prod_list = client.get("/api/products?page=1&page_size=5")
+    assert prod_list.status_code == 200
+    items = prod_list.json()["products"]
+    assert len(items) >= 1
+    pid = items[0]["product"]["id"]
+
+    detail = client.get(f"/api/products/{pid}")
+    assert detail.status_code == 200
+    assert detail.json()["product"]["id"] == pid
+
+    offers = client.get(f"/api/products/{pid}/offers")
+    assert offers.status_code == 200
+    assert len(offers.json()["offers"]) >= 1
+
+    recs = client.get(f"/api/products/{pid}/recommendations")
+    assert recs.status_code == 200
+    assert "recommendations" in recs.json()
+
+    related = client.get(f"/api/products/{pid}/related")
+    assert related.status_code == 200
+    assert "related" in related.json()
+
+    # Wishlist add / list / delete
+    w_add = client.post(
+        "/api/wishlist",
+        headers={"Authorization": f"Bearer {aarav_token}"},
+        json={"product_id": pid},
+    )
+    assert w_add.status_code == 201
+    w_get = client.get("/api/wishlist", headers={"Authorization": f"Bearer {aarav_token}"})
+    assert w_get.status_code == 200
+    assert pid in w_get.json()["product_ids"]
+
+    w_del = client.delete(f"/api/wishlist/{pid}", headers={"Authorization": f"Bearer {aarav_token}"})
+    assert w_del.status_code == 200
+    w_get2 = client.get("/api/wishlist", headers={"Authorization": f"Bearer {aarav_token}"})
+    assert pid not in w_get2.json()["product_ids"]
+
+    # Demo Order create & fetch
+    ord_create = client.post(
+        "/api/orders",
+        headers={"Authorization": f"Bearer {aarav_token}"},
+        json={
+            "product_id": pid,
+            "product_name": items[0]["product"]["canonical_name"],
+            "seller_name": "SupportX Verified Seller",
+            "variant": "128GB",
+            "quantity": 1,
+            "unit_price": 75000,
+            "currency": "INR",
+        },
+    )
+    assert ord_create.status_code == 201
+    oid = ord_create.json()["order_id"]
+    assert ord_create.json()["is_mock"] is True
+
+    ord_get = client.get(f"/api/orders/{oid}", headers={"Authorization": f"Bearer {aarav_token}"})
+    assert ord_get.status_code == 200
+    assert ord_get.json()["order_id"] == oid

@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Bot,
   Send,
@@ -12,11 +12,25 @@ import {
   MessageSquare,
   Cpu,
   ArrowRight,
+  ArrowLeftRight,
+  Eye,
 } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { StatusBadge } from './StatusBadge';
 import { OrderProductModal } from './OrderProductModal';
+
+const FLOATING_CHAT_KEY = 'supportx_floating_chat_v1';
+const FLOATING_CONV_KEY = 'supportx_floating_conv_v1';
+
+const DEFAULT_AI_WELCOME = {
+  id: 'welcome',
+  sender: 'ai',
+  agent_name: 'Agent Orchestrator',
+  content:
+    'Hi! I am **SupportX AI**, powered by 5 specialized agents connected to our live order, product, ticket, and policy database.\nAsk me to track orders, recommend products, initiate cancellations/returns, or escalate to a human specialist.',
+  metadata: {},
+};
 
 const STARTER_PROMPTS = [
   'I need wireless headphones under ₹3,000',
@@ -53,21 +67,46 @@ function formatText(text) {
 
 export function ChatInterface({ embedded = false, initialPrompt = '', onClearInitialPrompt }) {
   const { user, login } = useAuth();
-  const [conversationId, setConversationId] = useState(null);
-  const [messages, setMessages] = useState([
-    {
-      id: 'welcome',
-      sender: 'ai',
-      agent_name: 'Agent Orchestrator',
-      content:
-        'Hi! I am **SupportX AI**, powered by 5 specialized agents connected to our live order, product, ticket, and policy database.\nAsk me to track orders, recommend products, initiate cancellations/returns, or escalate to a human specialist.',
-      metadata: {},
-    },
-  ]);
+  const navigate = useNavigate();
+  const [conversationId, setConversationId] = useState(() => {
+    try {
+      return sessionStorage.getItem(FLOATING_CONV_KEY) || null;
+    } catch {
+      return null;
+    }
+  });
+  const [messages, setMessages] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem(FLOATING_CHAT_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return [DEFAULT_AI_WELCOME];
+  });
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const bottomRef = useRef(null);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(FLOATING_CHAT_KEY, JSON.stringify(messages));
+    } catch {
+      // ignore
+    }
+  }, [messages]);
+
+  useEffect(() => {
+    try {
+      if (conversationId) sessionStorage.setItem(FLOATING_CONV_KEY, conversationId);
+    } catch {
+      // ignore
+    }
+  }, [conversationId]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -299,11 +338,14 @@ export function ChatInterface({ embedded = false, initialPrompt = '', onClearIni
                       return (
                         <div
                           key={p.id}
-                          onClick={() => setSelectedProduct(p)}
+                          onClick={() => navigate(`/products/${encodeURIComponent(p.id)}`)}
                           role="button"
                           tabIndex={0}
                           onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') setSelectedProduct(p);
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              navigate(`/products/${encodeURIComponent(p.id)}`);
+                            }
                           }}
                           className={`p-2.5 rounded-xl bg-white border transition cursor-pointer flex flex-col gap-2 ${
                             isSelected
@@ -318,42 +360,45 @@ export function ChatInterface({ embedded = false, initialPrompt = '', onClearIni
                               className="w-12 h-12 rounded-lg object-cover bg-slate-100 shrink-0"
                             />
                             <div className="min-w-0 flex-1">
-                              <p className="text-xs font-semibold text-slate-900 truncate">{p.name}</p>
+                              <p className="text-xs font-semibold text-slate-900 hover:text-indigo-700 truncate">{p.name}</p>
                               <p className="text-xs font-bold text-indigo-600">
                                 ₹{Number(p.price).toLocaleString('en-IN')}
                               </p>
                               <p className="text-[11px] text-slate-500">
-                                {p.rating}★ • {p.stock_quantity > 0 ? `${p.stock_quantity} in stock` : 'Out of stock'}
+                                {p.marketplace || 'SupportX Store'} • {p.rating ?? 'N/A'}★
                               </p>
                             </div>
                           </div>
-                          <div className="flex flex-wrap gap-1.5 pt-1.5 border-t border-slate-100">
+                          <div
+                            className="flex flex-wrap gap-1.5 pt-1.5 border-t border-slate-100"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <Link
+                              to={`/products/${encodeURIComponent(p.id)}`}
+                              className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition"
+                            >
+                              <Eye className="w-3 h-3" />
+                              View Details
+                            </Link>
+                            <Link
+                              to={`/compare/${encodeURIComponent(p.id)}`}
+                              className="inline-flex items-center justify-center gap-1 py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-medium transition"
+                            >
+                              <ArrowLeftRight className="w-3 h-3" />
+                              Compare Prices
+                            </Link>
                             <button
                               type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedProduct(p);
-                              }}
-                              className="flex-1 py-1.5 px-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition"
+                              onClick={() => setSelectedProduct(p)}
+                              className="py-1.5 px-2 rounded-lg bg-slate-900 hover:bg-indigo-700 text-white text-[11px] font-medium transition"
                             >
-                              {p.stock_quantity > 0 ? 'Order Now' : 'View Details'}
+                              {p.stock_quantity > 0 ? 'Buy' : 'Order'}
                             </button>
                             <button
                               type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedProduct(p);
-                              }}
-                              className="py-1.5 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-medium transition"
-                            >
-                              Details
-                            </button>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                sendMessage(`Tell me complete details, specs, and warranty for ${p.name}`);
-                              }}
+                              onClick={() =>
+                                sendMessage(`Explain complete details, specs, and pros and cons for ${p.name}`)
+                              }
                               className="py-1.5 px-2 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 text-[11px] font-medium transition"
                             >
                               Ask AI

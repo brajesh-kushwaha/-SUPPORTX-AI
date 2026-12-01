@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import axios from 'axios';
 import {
   Search,
@@ -11,6 +12,7 @@ import {
   Star,
   AlertCircle,
   X,
+  Eye,
 } from 'lucide-react';
 import {
   LineChart,
@@ -21,8 +23,13 @@ import {
   ResponsiveContainer,
   Legend,
 } from 'recharts';
-
-const FASTAPI_URL = import.meta.env.VITE_FASTAPI_URL || 'http://localhost:8000';
+import {
+  ComparisonResult,
+  DEMO_FALLBACK_CATALOG,
+  FASTAPI_URL,
+  Offer,
+} from '@/data/catalogData';
+import { useStore } from '@/context/StoreContext';
 
 const QUICK_SEARCHES = [
   'iPhone 16 128GB',
@@ -33,254 +40,15 @@ const QUICK_SEARCHES = [
   'Running Shoes',
 ];
 
-interface Offer {
-  listing_id: string;
-  marketplace: string;
-  seller: string;
-  product_price: number;
-  original_price?: number;
-  discount_pct: number;
-  shipping_cost: number | null;
-  total_estimated_cost: number;
-  missing_cost_info: boolean;
-  cost_disclaimer?: string | null;
-  currency: string;
-  availability: string;
-  delivery_estimate?: string;
-  rating?: number;
-  review_count?: number;
-  data_source: string;
-  collected_at: string;
-  source_url: string;
-  rank: number;
-  is_best_deal: boolean;
-  deal_label?: string | null;
-  price_difference_vs_best: number;
-  price_history?: { date: string; price: number }[];
-}
-
-interface ComparisonResult {
-  product: {
-    id: string;
-    canonical_name: string;
-    brand: string;
-    model: string;
-    gtin?: string;
-    category: string;
-    image_url?: string;
-    description?: string;
-    specifications?: Record<string, string>;
-  };
-  offers: Offer[];
-  summary: {
-    best_deal_marketplace: string | null;
-    best_total_cost: number | null;
-    highest_total_cost: number | null;
-    potential_savings: number;
-    savings_percentage: number;
-    claim: string;
-    sources_checked: number;
-  };
-}
-
-const DEMO_FALLBACK_CATALOG: ComparisonResult[] = [
-  {
-    product: {
-      id: 'prod-iphone-16-128',
-      canonical_name: 'Apple iPhone 16 128GB',
-      brand: 'Apple',
-      model: 'iPhone 16',
-      gtin: '0195949821615',
-      category: 'Smartphones',
-      image_url: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=600&q=80',
-      description: '6.1-inch Super Retina XDR display, A18 chip, 48MP Fusion camera, 128GB storage.',
-      specifications: { storage: '128GB', ram: '8GB', color: 'Black' },
-    },
-    offers: [
-      {
-        listing_id: 'demo-flipkart-ip16',
-        marketplace: 'Flipkart',
-        seller: 'SuperComNet',
-        product_price: 74999,
-        original_price: 79900,
-        discount_pct: 6.1,
-        shipping_cost: 199,
-        total_estimated_cost: 75198,
-        missing_cost_info: false,
-        currency: 'INR',
-        availability: 'In Stock',
-        delivery_estimate: '3 days',
-        rating: 4.6,
-        review_count: 2110,
-        data_source: 'demo',
-        collected_at: new Date().toISOString(),
-        source_url: 'https://www.flipkart.com/apple-iphone-16-black-128-gb/p/itm6b',
-        rank: 1,
-        is_best_deal: true,
-        deal_label: 'BEST DEAL',
-        price_difference_vs_best: 0,
-        price_history: [
-          { date: 'Nov 10', price: 76799 },
-          { date: 'Nov 17', price: 76199 },
-          { date: 'Nov 24', price: 75499 },
-          { date: 'Dec 01', price: 74999 },
-        ],
-      },
-      {
-        listing_id: 'demo-amazon-ip16',
-        marketplace: 'Amazon.in',
-        seller: 'Appario Retail',
-        product_price: 75999,
-        original_price: 79900,
-        discount_pct: 4.9,
-        shipping_cost: 99,
-        total_estimated_cost: 76098,
-        missing_cost_info: false,
-        currency: 'INR',
-        availability: 'In Stock',
-        delivery_estimate: '2 days',
-        rating: 4.7,
-        review_count: 1420,
-        data_source: 'demo',
-        collected_at: new Date().toISOString(),
-        source_url: 'https://www.amazon.in/dp/B0DGJ7CR2Y',
-        rank: 2,
-        is_best_deal: false,
-        price_difference_vs_best: 900,
-        price_history: [
-          { date: 'Nov 10', price: 77799 },
-          { date: 'Nov 17', price: 77199 },
-          { date: 'Nov 24', price: 76499 },
-          { date: 'Dec 01', price: 75999 },
-        ],
-      },
-      {
-        listing_id: 'demo-croma-ip16',
-        marketplace: 'Croma',
-        seller: 'Croma Official',
-        product_price: 76499,
-        original_price: 79900,
-        discount_pct: 4.3,
-        shipping_cost: 0,
-        total_estimated_cost: 76499,
-        missing_cost_info: false,
-        currency: 'INR',
-        availability: 'In Stock',
-        delivery_estimate: 'Next Day',
-        rating: 4.8,
-        review_count: 410,
-        data_source: 'demo',
-        collected_at: new Date().toISOString(),
-        source_url: 'https://www.croma.com/apple-iphone-16-128gb/p/309721',
-        rank: 3,
-        is_best_deal: false,
-        price_difference_vs_best: 1301,
-        price_history: [
-          { date: 'Nov 10', price: 78299 },
-          { date: 'Nov 17', price: 77699 },
-          { date: 'Nov 24', price: 76999 },
-          { date: 'Dec 01', price: 76499 },
-        ],
-      },
-    ],
-    summary: {
-      best_deal_marketplace: 'Flipkart',
-      best_total_cost: 75198,
-      highest_total_cost: 76499,
-      potential_savings: 1301,
-      savings_percentage: 1.7,
-      claim: 'Lowest price among the sources checked.',
-      sources_checked: 3,
-    },
-  },
-  {
-    product: {
-      id: 'prod-dell-inspiron-15',
-      canonical_name: 'Dell Inspiron 15 3530 Laptop (16GB/512GB)',
-      brand: 'Dell',
-      model: 'Inspiron 3530',
-      gtin: '0884116451234',
-      category: 'Laptops',
-      image_url: 'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?auto=format&fit=crop&w=600&q=80',
-      description: 'Intel Core i5-1335U, 16GB DDR4, 512GB SSD, 120Hz display for programming.',
-      specifications: { storage: '512GB', ram: '16GB', color: 'Platinum Silver' },
-    },
-    offers: [
-      {
-        listing_id: 'demo-amazon-dell',
-        marketplace: 'Amazon.in',
-        seller: 'Clicktech Retail',
-        product_price: 48990,
-        original_price: 62990,
-        discount_pct: 22.2,
-        shipping_cost: 0,
-        total_estimated_cost: 48990,
-        missing_cost_info: false,
-        currency: 'INR',
-        availability: 'In Stock',
-        delivery_estimate: '2 days',
-        rating: 4.5,
-        review_count: 1120,
-        data_source: 'demo',
-        collected_at: new Date().toISOString(),
-        source_url: 'https://www.amazon.in/dp/B0DELL3530',
-        rank: 1,
-        is_best_deal: true,
-        deal_label: 'BEST DEAL',
-        price_difference_vs_best: 0,
-        price_history: [
-          { date: 'Nov 10', price: 50790 },
-          { date: 'Nov 17', price: 50190 },
-          { date: 'Nov 24', price: 49490 },
-          { date: 'Dec 01', price: 48990 },
-        ],
-      },
-      {
-        listing_id: 'demo-flipkart-dell',
-        marketplace: 'Flipkart',
-        seller: 'SVPeripherals',
-        product_price: 49490,
-        original_price: 62990,
-        discount_pct: 21.4,
-        shipping_cost: 199,
-        total_estimated_cost: 49689,
-        missing_cost_info: false,
-        currency: 'INR',
-        availability: 'In Stock',
-        delivery_estimate: '3 days',
-        rating: 4.4,
-        review_count: 830,
-        data_source: 'demo',
-        collected_at: new Date().toISOString(),
-        source_url: 'https://www.flipkart.com/dell-inspiron-3530/p/itmdell',
-        rank: 2,
-        is_best_deal: false,
-        price_difference_vs_best: 699,
-        price_history: [
-          { date: 'Nov 10', price: 51290 },
-          { date: 'Nov 17', price: 50690 },
-          { date: 'Nov 24', price: 49990 },
-          { date: 'Dec 01', price: 49490 },
-        ],
-      },
-    ],
-    summary: {
-      best_deal_marketplace: 'Amazon.in',
-      best_total_cost: 48990,
-      highest_total_cost: 49689,
-      potential_savings: 699,
-      savings_percentage: 1.4,
-      claim: 'Lowest price among the sources checked.',
-      sources_checked: 2,
-    },
-  },
-];
-
 export function ComparePage() {
-  const [query, setQuery] = useState('iPhone 16 128GB');
-  const [marketplace, setMarketplace] = useState('all');
-  const [sort, setSort] = useState('lowest_price');
-  const [maxPrice, setMaxPrice] = useState('');
+  const { productId } = useParams<{ productId?: string }>();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { resolveProduct, registerComparisonProducts } = useStore();
+
+  const [query, setQuery] = useState(searchParams.get('q') || 'iPhone 16 128GB');
+  const [marketplace, setMarketplace] = useState(searchParams.get('marketplace') || 'all');
+  const [sort, setSort] = useState(searchParams.get('sort') || 'lowest_price');
+  const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') || '');
   const [results, setResults] = useState<ComparisonResult[]>([]);
   const [selected, setSelected] = useState<ComparisonResult | null>(null);
   const [loading, setLoading] = useState(true);
@@ -301,6 +69,7 @@ export function ComparePage() {
         timeout: 4500,
       });
       const items = (res.data.results || []) as ComparisonResult[];
+      registerComparisonProducts(items);
       setResults(items);
       setSelected(items[0] || null);
       if (items.length === 0) {
@@ -326,9 +95,61 @@ export function ComparePage() {
   }
 
   useEffect(() => {
-    runSearch(query);
+    const nextParams = new URLSearchParams();
+    if (query) nextParams.set('q', query);
+    if (marketplace !== 'all') nextParams.set('marketplace', marketplace);
+    if (maxPrice) nextParams.set('maxPrice', maxPrice);
+    if (sort) nextParams.set('sort', sort);
+    setSearchParams(nextParams, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [marketplace, sort]);
+  }, [query, marketplace, maxPrice, sort]);
+
+  useEffect(() => {
+    let active = true;
+    async function init() {
+      if (productId) {
+        setLoading(true);
+        const unified = await resolveProduct(decodeURIComponent(productId));
+        if (!active) return;
+        if (unified) {
+          const compObj: ComparisonResult = {
+            product: {
+              id: unified.id,
+              canonical_name: unified.name,
+              brand: unified.brand,
+              model: unified.model,
+              gtin: unified.gtin,
+              category: unified.category,
+              image_url: unified.images[0] || null,
+              description: unified.description,
+              specifications: unified.specifications,
+            },
+            offers: unified.offers,
+            summary: unified.summary || {
+              best_deal_marketplace: unified.marketplace,
+              best_total_cost: unified.currentPrice,
+              highest_total_cost: unified.currentPrice,
+              potential_savings: 0,
+              savings_percentage: 0,
+              claim: 'Lowest price among the sources checked.',
+              sources_checked: unified.offers.length,
+            },
+          };
+          setResults([compObj]);
+          setSelected(compObj);
+          setQuery(unified.name);
+          setLoading(false);
+          return;
+        }
+      }
+      runSearch(query);
+    }
+    init();
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [productId, marketplace, sort]);
 
   async function handleLiveCollect() {
     setLoading(true);
@@ -489,17 +310,22 @@ export function ComparePage() {
 
           {/* Product Summary & Best Deal Callout */}
           <div className="grid lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-5 flex gap-4 items-start shadow-xs">
-              <img
-                src={selected.product.image_url}
-                alt={selected.product.canonical_name}
-                className="w-28 h-28 rounded-2xl object-cover bg-slate-100 shrink-0"
-              />
+            <Link
+              to={`/products/${encodeURIComponent(selected.product.id)}`}
+              className="lg:col-span-5 bg-white rounded-3xl border border-slate-200 hover:border-indigo-300 p-5 flex gap-4 items-start shadow-xs transition group"
+            >
+              {selected.product.image_url ? (
+                <img
+                  src={selected.product.image_url}
+                  alt={selected.product.canonical_name}
+                  className="w-28 h-28 rounded-2xl object-cover bg-slate-100 shrink-0"
+                />
+              ) : null}
               <div className="space-y-2 min-w-0">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-purple-600">
                   {selected.product.brand} • {selected.product.category}
                 </span>
-                <h2 className="text-lg font-extrabold text-slate-900 leading-snug">
+                <h2 className="text-lg font-extrabold text-slate-900 group-hover:text-indigo-700 leading-snug">
                   {selected.product.canonical_name}
                 </h2>
                 <p className="text-xs text-slate-600">{selected.product.description}</p>
@@ -518,8 +344,11 @@ export function ComparePage() {
                     </span>
                   )}
                 </div>
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 pt-1">
+                  <Eye className="w-3.5 h-3.5" /> View Product Details →
+                </span>
               </div>
-            </div>
+            </Link>
 
             <div className="lg:col-span-7 bg-gradient-to-r from-emerald-50 via-cyan-50 to-indigo-50 rounded-3xl border border-emerald-200 p-5 flex flex-col justify-between gap-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -630,7 +459,13 @@ export function ComparePage() {
                         Updated {new Date(offer.collected_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
                       </p>
                     </td>
-                    <td className="p-4 text-right">
+                    <td className="p-4 text-right space-x-2 whitespace-nowrap">
+                      <Link
+                        to={`/products/${encodeURIComponent(selected.product.id)}`}
+                        className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-semibold inline-flex items-center gap-1 transition"
+                      >
+                        <Eye className="w-3.5 h-3.5" /> View Product
+                      </Link>
                       <button
                         type="button"
                         onClick={() => setBuyConfirm(offer)}

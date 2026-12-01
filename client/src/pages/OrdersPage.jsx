@@ -164,6 +164,13 @@ export function OrdersPage({ onAskOrderAI }) {
                 </div>
 
                 <div className="flex flex-wrap gap-2">
+                  <Link
+                    to={`/orders/${encodeURIComponent(order.order_number)}`}
+                    state={{ order }}
+                    className="px-3 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-indigo-600 text-xs font-semibold inline-flex items-center gap-1 transition"
+                  >
+                    View Order
+                  </Link>
                   <button
                     onClick={() => onAskOrderAI(`Where is my order ${order.order_number}?`)}
                     className="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold inline-flex items-center gap-1"
@@ -210,13 +217,22 @@ export function OrdersPage({ onAskOrderAI }) {
 
               <div className="grid md:grid-cols-2 gap-4 text-sm">
                 <div className="space-y-1.5">
-                  {(order.items || []).map((item) => (
-                    <div key={item.id} className="flex items-center justify-between text-xs bg-slate-50 p-2.5 rounded-xl">
-                      <span className="font-medium text-slate-800">
-                        {item.product_name} × {item.quantity}
-                      </span>
+                  {(order.items || []).map((item, idx) => (
+                    <div key={item.id || `${order.id}-${idx}`} className="flex items-center justify-between text-xs bg-slate-50 p-2.5 rounded-xl">
+                      {item.product_id ? (
+                        <Link
+                          to={`/products/${encodeURIComponent(item.product_id)}`}
+                          className="font-medium text-indigo-700 hover:underline"
+                        >
+                          {item.product_name} × {item.quantity}
+                        </Link>
+                      ) : (
+                        <span className="font-medium text-slate-800">
+                          {item.product_name} × {item.quantity}
+                        </span>
+                      )}
                       <span className="font-semibold text-slate-900">
-                        ₹{Number(item.total_price).toLocaleString('en-IN')}
+                        ₹{Number(item.total_price ?? item.unit_price ?? order.total_amount).toLocaleString('en-IN')}
                       </span>
                     </div>
                   ))}

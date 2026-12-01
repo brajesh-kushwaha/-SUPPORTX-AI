@@ -1,11 +1,17 @@
 import { useState } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { StoreProvider } from './context/StoreContext';
 import { Navbar } from './components/Navbar';
 import { FloatingChatWidget } from './components/ChatWidget';
 import { HomePage } from './pages/HomePage';
 import { ShopPage } from './pages/ShopPage';
+import { ProductDetailsPage } from './pages/ProductDetailsPage';
 import { OrdersPage } from './pages/OrdersPage';
+import { OrderDetailsPage } from './pages/OrderDetailsPage';
+import { WishlistPage } from './pages/WishlistPage';
+import { ChatPage } from './pages/ChatPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { SupportPortalPage } from './pages/SupportPortalPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { LoginPage } from './pages/LoginPage';
@@ -24,11 +30,20 @@ function AppLayout() {
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<HomePage onAskProductAI={setExternalPrompt} />} />
+          <Route path="/dashboard" element={<HomePage onAskProductAI={setExternalPrompt} />} />
+          <Route path="/products" element={<ShopPage onAskProductAI={setExternalPrompt} />} />
+          <Route path="/products/:productId" element={<ProductDetailsPage />} />
           <Route path="/shop" element={<ShopPage onAskProductAI={setExternalPrompt} />} />
           <Route path="/compare" element={<ComparePage />} />
+          <Route path="/compare/:productId" element={<ComparePage />} />
+          <Route path="/wishlist" element={<WishlistPage />} />
           <Route path="/orders" element={<OrdersPage onAskOrderAI={setExternalPrompt} />} />
+          <Route path="/orders/:orderId" element={<OrderDetailsPage />} />
           <Route path="/customer-dashboard" element={<OrdersPage onAskOrderAI={setExternalPrompt} />} />
+          <Route path="/chat" element={<ChatPage />} />
+          <Route path="/tickets" element={<SupportPortalPage />} />
           <Route path="/support" element={<SupportPortalPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
           <Route path="/agent-dashboard" element={<AdminDashboardPage />} />
           <Route path="/admin" element={<AdminDashboardPage />} />
           <Route path="/admin-dashboard" element={<AdminDashboardPage />} />
@@ -50,9 +65,11 @@ function AppLayout() {
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <AppLayout />
-      </BrowserRouter>
+      <StoreProvider>
+        <BrowserRouter>
+          <AppLayout />
+        </BrowserRouter>
+      </StoreProvider>
     </AuthProvider>
   );
 }

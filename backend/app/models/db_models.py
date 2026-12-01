@@ -168,3 +168,12 @@ class SearchLog(Base):
     source_used = Column(String(32), nullable=False, default="cached")
     results_count = Column(Integer, nullable=False, default=0)
     created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class WishlistItem(Base):
+    __tablename__ = "sx_wishlist_items"
+
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    user_id = Column(String(36), ForeignKey("sx_users.id", ondelete="CASCADE"), nullable=False, index=True)
+    product_id = Column(String(36), ForeignKey("sx_products.id", ondelete="CASCADE"), nullable=False, index=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)

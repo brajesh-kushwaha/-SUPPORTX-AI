@@ -122,13 +122,14 @@ export function ProductDetailsPage() {
     );
   }
 
-  const activePrice = selectedOffer?.product_price ?? product.currentPrice;
+  const activeVariantObj = product.variants[selectedVariantIdx] || null;
+  const activePrice = activeVariantObj?.price ?? selectedOffer?.product_price ?? product.currentPrice;
   const activeOriginal = selectedOffer?.original_price ?? product.originalPrice;
   const activeDiscount =
     selectedOffer?.discount_pct && selectedOffer.discount_pct > 0
       ? selectedOffer.discount_pct
       : product.discountPct;
-  const activeCurrency = selectedOffer?.currency || product.currency || 'INR';
+  const activeCurrency = activeVariantObj?.currency || selectedOffer?.currency || product.currency || 'INR';
   const activeMarketplace = selectedOffer?.marketplace || product.marketplace;
   const activeSeller = selectedOffer?.seller || product.seller;
   const activeSellerUrl = selectedOffer?.source_url || product.sellerUrl;
@@ -139,8 +140,30 @@ export function ProductDetailsPage() {
   const activeRating = selectedOffer?.rating ?? product.rating;
   const activeReviews = selectedOffer?.review_count ?? product.reviewCount;
   const activeTimestamp = selectedOffer?.collected_at || product.lastUpdated;
-  const activeVariantLabel =
-    product.variants[selectedVariantIdx]?.label || 'Standard';
+  const activeVariantLabel = activeVariantObj?.label || 'Standard';
+  const activeShopifyVariantId = activeVariantObj?.shopifyVariantId;
+
+  async function handleShopifyCartCheckout() {
+    if (!activeShopifyVariantId || buying) return;
+    setBuying(true);
+    setStatusNotice('');
+    try {
+      const res = await api.post('/shopify/cart', {
+        variantId: activeShopifyVariantId,
+        quantity,
+      });
+      if (res.data?.checkoutUrl) {
+        setStatusNotice('Shopify Cart created! Opening Shopify checkout in a new tab.');
+        window.open(res.data.checkoutUrl, '_blank', 'noopener,noreferrer');
+      } else {
+        setStatusNotice('Shopify Cart created, but checkout URL is unavailable.');
+      }
+    } catch (err: any) {
+      setStatusNotice(err?.message || 'Unable to create Shopify checkout cart.');
+    } finally {
+      setBuying(false);
+    }
+  }
 
   const wishlisted = isInWishlist(product.id);
   const relatedProducts = getRelatedProducts(product.id);
@@ -619,6 +642,18 @@ export function ProductDetailsPage() {
                   >
                     <ShoppingBag className="w-4 h-4" />
                     <span>{buying ? 'Placing Demo Order...' : 'Buy Now (Demo Order)'}</span>
+                  </button>
+                )}
+
+                {product.isShopifyProduct && activeShopifyVariantId && (
+                  <button
+                    type="button"
+                    disabled={buying}
+                    onClick={handleShopifyCartCheckout}
+                    className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-cyan-50 border border-cyan-300 text-[#101D3A] hover:bg-[#DDFBFF] text-sm font-semibold disabled:opacity-50 transition"
+                  >
+                    <ExternalLink className="w-4 h-4 text-[#0891B2]" />
+                    <span>Shopify Cart Checkout</span>
                   </button>
                 )}
 

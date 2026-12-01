@@ -26,4 +26,8 @@ export const env = {
   mailFromName: process.env.MAIL_FROM_NAME || 'SupportX AI',
   brightDataApiKey: process.env.BRIGHT_DATA_API_KEY || '',
   brightDataZone: process.env.BRIGHT_DATA_ZONE || 'serp_api1',
+  shopifyStoreDomain: (process.env.SHOPIFY_STORE_DOMAIN || '').replace(/^https?:\/\//, '').replace(/\/+$/, ''),
+  shopifyStorefrontToken: process.env.SHOPIFY_STOREFRONT_TOKEN || '',
+  shopifyApiVersion: process.env.SHOPIFY_API_VERSION || '2025-01',
+  shopifyUseMockShop: process.env.SHOPIFY_USE_MOCK_SHOP !== 'false',
 };

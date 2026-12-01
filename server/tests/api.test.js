@@ -217,4 +217,10 @@ describe('SupportX AI Backend & Multi-Agent System', () => {
     const updatedProd = await api(`/api/products/${product.id}`);
     assert.equal(updatedProd.data.product.stock_quantity, initialStock - 1);
   });
+
+  it('Shopify Storefront API: reports configuration status cleanly', async () => {
+    const statusRes = await api('/api/shopify/status');
+    assert.equal(statusRes.status, 200);
+    assert.ok(['shopify_storefront', 'mock_shop', 'disabled'].includes(statusRes.data.mode));
+  });
 });

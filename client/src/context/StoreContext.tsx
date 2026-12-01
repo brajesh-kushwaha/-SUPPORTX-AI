@@ -229,13 +229,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  // Load both Express & FastAPI catalogs on startup
+  // Load Express, Shopify Storefront & FastAPI catalogs on startup
   useEffect(() => {
     let active = true;
     async function hydrateCatalogs() {
       setLoadingCatalog(true);
       await Promise.allSettled([
         api.get('/products').then((res) => {
+          if (active && Array.isArray(res.data?.products)) {
+            registerExpressProducts(res.data.products);
+          }
+        }),
+        api.get('/shopify/products?limit=12').then((res) => {
           if (active && Array.isArray(res.data?.products)) {
             registerExpressProducts(res.data.products);
           }
@@ -299,6 +304,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           }
         }
         return catalogMap[productId];
+      }
+
+      // Direct Shopify Storefront lookup
+      if (productId.startsWith('shopify-')) {
+        try {
+          const handle = productId.replace(/^shopify-/, '');
+          const res = await api.get(`/shopify/products/${encodeURIComponent(handle)}`);
+          if (res.data?.product?.id) {
+            registerExpressProducts([res.data.product]);
+            return fromExpressProduct(res.data.product);
+          }
+        } catch {
+          // ignore
+        }
       }
 
       // Direct FastAPI lookup

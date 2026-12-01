@@ -53,6 +53,11 @@ export interface ComparisonResult {
 export interface ProductVariantOption {
   label: string;
   targetProductId?: string;
+  shopifyVariantId?: string;
+  price?: number;
+  currency?: string;
+  availableForSale?: boolean;
+  imageUrl?: string | null;
   attributes: Record<string, string>;
 }
 
@@ -85,6 +90,8 @@ export interface UnifiedProduct {
   offers: Offer[];
   summary?: ComparisonSummary | null;
   supportsDirectOrder: boolean;
+  isShopifyProduct?: boolean;
+  shopifyHandle?: string;
 }
 
 export const FASTAPI_URL = import.meta.env.VITE_FASTAPI_URL || 'http://localhost:8000';
@@ -424,22 +431,40 @@ export interface ExpressProductShape {
   seller?: string;
   marketplace?: string;
   source_url?: string;
+  variants?: Array<{
+    id: string;
+    title: string;
+    availableForSale?: boolean;
+    price?: number;
+    compareAtPrice?: number | null;
+    currency?: string;
+    imageUrl?: string | null;
+    options?: Record<string, string>;
+  }>;
+  handle?: string;
+  availableForSale?: boolean;
+  currency?: string;
 }
 
 export function fromExpressProduct(prod: ExpressProductShape): UnifiedProduct {
+  const isShopify = prod.id.startsWith('shopify-') || Boolean(prod.handle);
   const price = Number(prod.price || 0);
   const mrp = prod.mrp ? Number(prod.mrp) : null;
+  const currency = prod.currency || 'INR';
   const discountPct = mrp && mrp > price ? Number((((mrp - price) / mrp) * 100).toFixed(1)) : null;
   const specs = prod.specs || {};
   const stockQty = typeof prod.stock_quantity === 'number' ? prod.stock_quantity : null;
-  const availability =
-    stockQty === null
-      ? 'Unavailable'
-      : stockQty > 5
-      ? 'In Stock'
-      : stockQty > 0
-      ? `Low Stock (${stockQty} left)`
-      : 'Out of Stock';
+  const availability = isShopify
+    ? prod.availableForSale === false
+      ? 'Out of Stock'
+      : 'In Stock (Shopify)'
+    : stockQty === null
+    ? 'Unavailable'
+    : stockQty > 5
+    ? 'In Stock'
+    : stockQty > 0
+    ? `Low Stock (${stockQty} left)`
+    : 'Out of Stock';
 
   const primaryImages =
     Array.isArray(prod.images) && prod.images.length > 0
@@ -450,20 +475,21 @@ export function fromExpressProduct(prod: ExpressProductShape): UnifiedProduct {
 
   const syntheticOffer: Offer = {
     listing_id: `sx-listing-${prod.id}`,
-    marketplace: prod.marketplace || 'SupportX Store',
+    marketplace: prod.marketplace || (isShopify ? 'Shopify Storefront' : 'SupportX Store'),
     seller: prod.seller || `${prod.brand || 'SupportX'} Official Store`,
     product_price: price,
     original_price: mrp,
     discount_pct: discountPct || 0,
-    shipping_cost: price >= 999 ? 0 : 49,
-    total_estimated_cost: price + (price >= 999 ? 0 : 49),
-    missing_cost_info: false,
-    currency: 'INR',
+    shipping_cost: isShopify ? null : price >= 999 ? 0 : 49,
+    total_estimated_cost: price + (isShopify || price >= 999 ? 0 : 49),
+    missing_cost_info: isShopify,
+    cost_disclaimer: isShopify ? 'Shipping & taxes calculated at Shopify checkout.' : null,
+    currency,
     availability,
     delivery_estimate: stockQty && stockQty > 0 ? '2-4 business days' : null,
     rating: prod.rating ?? null,
     review_count: prod.review_count ?? null,
-    data_source: 'cached',
+    data_source: isShopify ? 'live' : 'cached',
     collected_at: new Date().toISOString(),
     source_url: prod.source_url || '',
     rank: 1,
@@ -471,6 +497,26 @@ export function fromExpressProduct(prod: ExpressProductShape): UnifiedProduct {
     deal_label: 'BEST DEAL',
     price_difference_vs_best: 0,
   };
+
+  const mappedVariants: ProductVariantOption[] =
+    Array.isArray(prod.variants) && prod.variants.length > 0
+      ? prod.variants.map((v) => ({
+          label: v.title === 'Default Title' ? 'Standard' : v.title,
+          targetProductId: prod.id,
+          shopifyVariantId: v.id,
+          price: v.price,
+          currency: v.currency || currency,
+          availableForSale: v.availableForSale,
+          imageUrl: v.imageUrl,
+          attributes: v.options || {},
+        }))
+      : [
+          {
+            label: buildVariantLabel(specs, 'Standard Edition'),
+            targetProductId: prod.id,
+            attributes: specs,
+          },
+        ];
 
   return {
     id: prod.id,
@@ -484,8 +530,8 @@ export function fromExpressProduct(prod: ExpressProductShape): UnifiedProduct {
     currentPrice: price,
     originalPrice: mrp,
     discountPct,
-    currency: 'INR',
-    marketplace: prod.marketplace || 'SupportX Store',
+    currency,
+    marketplace: prod.marketplace || (isShopify ? 'Shopify Storefront' : 'SupportX Store'),
     seller: prod.seller || `${prod.brand || 'SupportX'} Official Store`,
     sellerUrl: prod.source_url || null,
     rating: prod.rating ?? null,
@@ -493,20 +539,14 @@ export function fromExpressProduct(prod: ExpressProductShape): UnifiedProduct {
     availability,
     stockQuantity: stockQty,
     deliveryEstimate: stockQty && stockQty > 0 ? '2-4 business days' : null,
-    shippingCost: price >= 999 ? 0 : 49,
-    lastUpdated: null,
+    shippingCost: isShopify ? null : price >= 999 ? 0 : 49,
+    lastUpdated: new Date().toISOString(),
     specifications: specs,
     features: Array.isArray(prod.features) ? prod.features : [],
-    variants: [
-      {
-        label: buildVariantLabel(specs, 'Standard Edition'),
-        targetProductId: prod.id,
-        attributes: specs,
-      },
-    ],
+    variants: mappedVariants,
     offers: [syntheticOffer],
     summary: {
-      best_deal_marketplace: 'SupportX Store',
+      best_deal_marketplace: syntheticOffer.marketplace,
       best_total_cost: syntheticOffer.total_estimated_cost,
       highest_total_cost: syntheticOffer.total_estimated_cost,
       potential_savings: 0,
@@ -514,7 +554,9 @@ export function fromExpressProduct(prod: ExpressProductShape): UnifiedProduct {
       claim: 'Lowest price among the sources checked.',
       sources_checked: 1,
     },
-    supportsDirectOrder: stockQty === null ? true : stockQty > 0,
+    supportsDirectOrder: isShopify ? prod.availableForSale !== false : stockQty === null ? true : stockQty > 0,
+    isShopifyProduct: isShopify,
+    shopifyHandle: prod.handle || (isShopify ? prod.id.replace(/^shopify-/, '') : undefined),
   };
 }
 

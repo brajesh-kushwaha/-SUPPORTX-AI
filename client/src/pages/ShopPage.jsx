@@ -17,6 +17,8 @@ export function ShopPage({ onAskProductAI }) {
   const [category, setCategory] = useState(searchParams.get('category') || 'all');
   const [maxPrice, setMaxPrice] = useState(searchParams.get('maxPrice') || '');
   const [sort, setSort] = useState(searchParams.get('sort') || 'rating');
+  const [sourceFilter, setSourceFilter] = useState(searchParams.get('source') || 'all');
+  const [shopifyInfo, setShopifyInfo] = useState(null);
   const [compareList, setCompareList] = useState([]);
 
   function filterFallbackCatalog() {
@@ -51,15 +53,51 @@ export function ShopPage({ onAskProductAI }) {
       if (category !== 'all') params.set('category', category);
       if (maxPrice) params.set('maxPrice', maxPrice);
       if (sort) params.set('sort', sort);
-      const res = await api.get(`/products?${params.toString()}`);
-      if (Array.isArray(res.data?.products)) {
-        setProducts(res.data.products);
-        registerExpressProducts(res.data.products);
-      } else {
-        setProducts(filterFallbackCatalog());
+
+      let expressItems = [];
+      let shopifyItems = [];
+
+      if (sourceFilter !== 'shopify') {
+        try {
+          const res = await api.get(`/products?${params.toString()}`);
+          expressItems = Array.isArray(res.data?.products) ? res.data.products : filterFallbackCatalog();
+        } catch {
+          expressItems = filterFallbackCatalog();
+        }
       }
-    } catch {
-      setProducts(filterFallbackCatalog());
+
+      if (sourceFilter !== 'supportx') {
+        try {
+          const spParams = new URLSearchParams();
+          if (query) spParams.set('q', query);
+          spParams.set('limit', '12');
+          const spRes = await api.get(`/shopify/products?${spParams.toString()}`);
+          if (Array.isArray(spRes.data?.products)) {
+            shopifyItems = spRes.data.products;
+            setShopifyInfo({
+              source: spRes.data.source,
+              storeDomain: spRes.data.storeDomain,
+            });
+          }
+        } catch {
+          shopifyItems = [];
+        }
+      }
+
+      let combined = [...expressItems, ...shopifyItems];
+      if (category !== 'all') {
+        combined = combined.filter(
+          (p) => (p.category || '').toLowerCase() === category.toLowerCase() || sourceFilter === 'shopify'
+        );
+      }
+      if (maxPrice) {
+        combined = combined.filter((p) => Number(p.price) <= Number(maxPrice));
+      }
+      if (sort === 'price_asc') combined.sort((a, b) => Number(a.price) - Number(b.price));
+      else if (sort === 'price_desc') combined.sort((a, b) => Number(b.price) - Number(a.price));
+
+      setProducts(combined);
+      registerExpressProducts(combined);
     } finally {
       setLoading(false);
     }
@@ -71,14 +109,15 @@ export function ShopPage({ onAskProductAI }) {
     if (category !== 'all') nextParams.set('category', category);
     if (maxPrice) nextParams.set('maxPrice', maxPrice);
     if (sort) nextParams.set('sort', sort);
+    if (sourceFilter !== 'all') nextParams.set('source', sourceFilter);
     setSearchParams(nextParams, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, category, maxPrice, sort]);
+  }, [query, category, maxPrice, sort, sourceFilter]);
 
   useEffect(() => {
     fetchProducts();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category, sort]);
+  }, [category, sort, sourceFilter]);
 
   function toggleCompare(product) {
     setCompareList((prev) => {
@@ -141,21 +180,47 @@ export function ShopPage({ onAskProductAI }) {
         </form>
       </div>
 
-      {/* Category Pills */}
-      <div className="flex flex-wrap gap-2">
-        {CATEGORIES.map((cat) => (
-          <button
-            key={cat}
-            onClick={() => setCategory(cat)}
-            className={`px-4 py-1.5 rounded-full text-xs font-semibold transition ${
-              category === cat
-                ? 'bg-gradient-to-br from-[#101D3A] via-[#13284D] to-[#17365A] text-white'
-                : 'bg-white border border-cyan-200/80 text-slate-700 hover:bg-[#F8FAFF]'
-            }`}
-          >
-            {cat === 'all' ? 'All Categories' : cat}
-          </button>
-        ))}
+      {/* Source & Category Pills */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setCategory(cat)}
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold transition ${
+                category === cat
+                  ? 'bg-gradient-to-br from-[#101D3A] via-[#13284D] to-[#17365A] text-white'
+                  : 'bg-white border border-cyan-200/80 text-slate-700 hover:bg-[#F8FAFF]'
+              }`}
+            >
+              {cat === 'all' ? 'All Categories' : cat}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-1.5 bg-white border border-cyan-200 rounded-full p-1 text-xs">
+          {[
+            { id: 'all', label: 'All Sources' },
+            { id: 'supportx', label: 'SupportX' },
+            {
+              id: 'shopify',
+              label: shopifyInfo?.storeDomain ? `Shopify (${shopifyInfo.storeDomain})` : 'Shopify Storefront',
+            },
+          ].map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => setSourceFilter(s.id)}
+              className={`px-3 py-1 rounded-full font-semibold transition ${
+                sourceFilter === s.id
+                  ? 'bg-gradient-to-r from-[#8B2CF5] via-[#4775FF] to-[#06D6E8] text-white'
+                  : 'text-[#101D3A] hover:bg-[#DDFBFF]'
+              }`}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Side-by-side Compare Drawer */}

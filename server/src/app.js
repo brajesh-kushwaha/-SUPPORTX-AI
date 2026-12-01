@@ -16,6 +16,8 @@ import orderRoutes from './routes/orderRoutes.js';
 import ticketRoutes from './routes/ticketRoutes.js';
 import faqRoutes from './routes/faqRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import shopifyRoutes from './routes/shopifyRoutes.js';
+import { getShopifyConfigStatus } from './services/shopifyStorefrontService.js';
 
 export function createApp() {
   const app = express();
@@ -60,6 +62,7 @@ export function createApp() {
       aiEngine: isGeminiEnabled() ? `gemini:${env.geminiModel}` : 'deterministic-fallback',
       emailEnabled: isEmailEnabled(),
       brightDataEnabled: isBrightDataEnabled(),
+      shopify: getShopifyConfigStatus(),
       timestamp: new Date().toISOString(),
     });
   });
@@ -71,6 +74,7 @@ export function createApp() {
   app.use('/api/tickets', ticketRoutes);
   app.use('/api/faqs', faqRoutes);
   app.use('/api/admin', adminRoutes);
+  app.use('/api/shopify', shopifyRoutes);
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'API route not found.' });

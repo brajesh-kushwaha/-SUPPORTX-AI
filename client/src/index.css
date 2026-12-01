@@ -3,29 +3,53 @@
 @tailwind utilities;
 
 :root {
-  --color-background: oklch(0.985 0.002 247);
-  --color-foreground: oklch(0.145 0.015 260);
-  --color-card: oklch(1 0 0);
-  --color-card-foreground: oklch(0.145 0.015 260);
-  --color-muted: oklch(0.955 0.006 260);
-  --color-muted-foreground: oklch(0.5 0.015 260);
-  --color-border: oklch(0.9 0.008 260);
-  --color-ring: oklch(0.55 0.2 265);
-}
+  --sx-bg-base: #f8faff;
+  --sx-bg-cyan: #ddfbff;
+  --sx-bg-sky: #e5f0ff;
+  --sx-navy: #101d3a;
+  --sx-navy-alt: #17365a;
+  --sx-purple: #8b2cf5;
+  --sx-blue: #4775ff;
+  --sx-cyan: #06d6e8;
 
-.dark {
-  --color-background: oklch(0.14 0.008 265);
-  --color-foreground: oklch(0.96 0.005 265);
-  --color-card: oklch(0.19 0.01 265);
-  --color-card-foreground: oklch(0.96 0.005 265);
-  --color-muted: oklch(0.25 0.012 265);
-  --color-muted-foreground: oklch(0.68 0.015 265);
-  --color-border: oklch(0.29 0.012 265);
-  --color-ring: oklch(0.75 0.16 128);
+  --color-background: #f8faff;
+  --color-foreground: #101d3a;
+  --color-card: #ffffff;
+  --color-card-foreground: #101d3a;
+  --color-muted: #e5f0ff;
+  --color-muted-foreground: #475569;
+  --color-border: #bae6fd;
+  --color-ring: #06d6e8;
 }
 
 @layer base {
+  html,
   body {
+    background-color: #f8faff;
+    color: #101d3a;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #7dd3fc #f8faff;
+  }
+
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #f8faff;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #a5f3fc;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #06d6e8;
   }
 }

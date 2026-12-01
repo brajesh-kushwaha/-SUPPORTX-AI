@@ -11,21 +11,73 @@ import {
 } from 'lucide-react';
 
 const FLOATING_NODES = [
-  { Icon: ShoppingCart, label: 'Cart', x: '8%', y: '18%', delay: 0, depth: 24, color: 'text-cyan-300 border-cyan-400/30 bg-cyan-500/10' },
-  { Icon: Bot, label: 'AI Core', x: '84%', y: '16%', delay: 0.6, depth: 32, color: 'text-purple-300 border-purple-400/30 bg-purple-500/10' },
-  { Icon: Package, label: 'Orders', x: '12%', y: '72%', delay: 1.1, depth: 20, color: 'text-indigo-300 border-indigo-400/30 bg-indigo-500/10' },
-  { Icon: Cloud, label: 'Cloud', x: '88%', y: '68%', delay: 0.3, depth: 28, color: 'text-sky-300 border-sky-400/30 bg-sky-500/10' },
-  { Icon: ShoppingBag, label: 'Shop', x: '20%', y: '44%', delay: 1.5, depth: 18, color: 'text-violet-300 border-violet-400/30 bg-violet-500/10', hideTablet: true },
-  { Icon: Database, label: 'Data', x: '78%', y: '42%', delay: 0.9, depth: 22, color: 'text-cyan-300 border-cyan-400/30 bg-cyan-500/10', hideTablet: true },
-  { Icon: MessageSquare, label: 'Support', x: '50%', y: '10%', delay: 1.8, depth: 16, color: 'text-fuchsia-300 border-fuchsia-400/30 bg-fuchsia-500/10', hideTablet: true },
+  {
+    Icon: ShoppingCart,
+    label: 'Cart',
+    x: '7%',
+    y: '17%',
+    delay: 0,
+    color: 'text-cyan-600 border-cyan-200/90 bg-[#DDFBFF]/90 shadow-[0_12px_30px_rgba(6,214,232,0.16)]',
+  },
+  {
+    Icon: Bot,
+    label: 'AI Chatbot',
+    x: '85%',
+    y: '16%',
+    delay: 0.6,
+    color: 'text-purple-600 border-purple-200/90 bg-purple-50/90 shadow-[0_12px_30px_rgba(139,44,245,0.14)]',
+  },
+  {
+    Icon: Package,
+    label: 'Product Box',
+    x: '10%',
+    y: '71%',
+    delay: 1.1,
+    color: 'text-sky-600 border-sky-200/90 bg-[#E5F0FF]/90 shadow-[0_12px_30px_rgba(71,117,255,0.16)]',
+  },
+  {
+    Icon: Cloud,
+    label: 'Cloud',
+    x: '86%',
+    y: '68%',
+    delay: 0.3,
+    color: 'text-cyan-600 border-cyan-200/90 bg-[#DDFBFF]/90 shadow-[0_12px_30px_rgba(6,214,232,0.16)]',
+  },
+  {
+    Icon: ShoppingBag,
+    label: 'Shop',
+    x: '19%',
+    y: '43%',
+    delay: 1.5,
+    color: 'text-purple-600 border-purple-200/90 bg-purple-50/90 shadow-[0_12px_30px_rgba(139,44,245,0.14)]',
+    hideTablet: true,
+  },
+  {
+    Icon: Database,
+    label: 'Database',
+    x: '78%',
+    y: '42%',
+    delay: 0.9,
+    color: 'text-blue-600 border-blue-200/90 bg-[#E5F0FF]/90 shadow-[0_12px_30px_rgba(71,117,255,0.14)]',
+    hideTablet: true,
+  },
+  {
+    Icon: MessageSquare,
+    label: 'Support',
+    x: '50%',
+    y: '9%',
+    delay: 1.8,
+    color: 'text-cyan-600 border-cyan-200/90 bg-white/90 shadow-[0_10px_26px_rgba(6,214,232,0.14)]',
+    hideTablet: true,
+  },
 ];
 
-const PARTICLES = Array.from({ length: 22 }, (_, i) => ({
+const PARTICLES = Array.from({ length: 18 }, (_, i) => ({
   id: i,
-  left: `${(i * 43 + 7) % 96}%`,
-  top: `${(i * 29 + 11) % 92}%`,
-  size: i % 3 === 0 ? 3 : 2,
-  duration: 4 + (i % 5),
+  left: `${(i * 43 + 7) % 94}%`,
+  top: `${(i * 29 + 11) % 90}%`,
+  size: i % 3 === 0 ? 5 : 3,
+  duration: 4.5 + (i % 4),
   delay: (i % 6) * 0.4,
 }));
 
@@ -37,10 +89,10 @@ export function Futuristic3DBackground() {
   const smoothX = useSpring(mouseX, { stiffness: 70, damping: 20 });
   const smoothY = useSpring(mouseY, { stiffness: 70, damping: 20 });
 
-  const layerX = useTransform(smoothX, [-0.5, 0.5], [-18, 18]);
-  const layerY = useTransform(smoothY, [-0.5, 0.5], [-14, 14]);
-  const rotateX = useTransform(smoothY, [-0.5, 0.5], [4, -4]);
-  const rotateY = useTransform(smoothX, [-0.5, 0.5], [-4, 4]);
+  const layerX = useTransform(smoothX, [-0.5, 0.5], [-16, 16]);
+  const layerY = useTransform(smoothY, [-0.5, 0.5], [-12, 12]);
+  const rotateX = useTransform(smoothY, [-0.5, 0.5], [2.5, -2.5]);
+  const rotateY = useTransform(smoothX, [-0.5, 0.5], [-2.5, 2.5]);
 
   useEffect(() => {
     if (reduced) return;
@@ -55,81 +107,78 @@ export function Futuristic3DBackground() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 overflow-hidden bg-[#050816]"
+      className="pointer-events-none fixed inset-0 overflow-hidden bg-[#F8FAFF]"
       style={{ perspective: '1200px' }}
     >
-      {/* Purple, Electric Blue & Cyan Volumetric Glows */}
+      {/* Light White + Cyan + Sky-Blue Gradient & Edge Ambient Glows */}
       <div
         className="absolute inset-0"
         style={{
           backgroundImage: [
-            'radial-gradient(circle at 20% 20%, rgba(139, 92, 246, 0.28) 0%, transparent 46%)',
-            'radial-gradient(circle at 80% 25%, rgba(37, 99, 235, 0.26) 0%, transparent 45%)',
-            'radial-gradient(circle at 50% 85%, rgba(6, 182, 212, 0.22) 0%, transparent 50%)',
+            'radial-gradient(circle at 12% 14%, rgba(221, 251, 255, 0.95) 0%, transparent 48%)',
+            'radial-gradient(circle at 88% 18%, rgba(229, 240, 255, 0.95) 0%, transparent 48%)',
+            'radial-gradient(circle at 85% 86%, rgba(6, 214, 232, 0.16) 0%, transparent 45%)',
+            'radial-gradient(circle at 14% 88%, rgba(139, 44, 245, 0.08) 0%, transparent 42%)',
+            'linear-gradient(135deg, #F8FAFF 0%, #DDFBFF 48%, #E5F0FF 100%)',
           ].join(', '),
         }}
       />
 
-      {/* Subtle 3D Perspective Grid Floor */}
-      <div
-        className="absolute inset-x-0 bottom-0 h-[48vh] opacity-25"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, rgba(56, 189, 248, 0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(139, 92, 246, 0.22) 1px, transparent 1px)',
-          backgroundSize: '48px 48px',
-          transform: 'rotateX(65deg) translateY(20%)',
-          transformOrigin: 'bottom center',
-          maskImage: 'linear-gradient(to top, rgba(0,0,0,0.9), transparent)',
-          WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,0.9), transparent)',
-        }}
-      />
+      {/* Edge Cyan Glow Highlights */}
+      <div className="absolute -top-28 -left-28 w-96 h-96 rounded-full bg-cyan-300/25 blur-3xl" />
+      <div className="absolute -bottom-32 -right-24 w-[28rem] h-[28rem] rounded-full bg-sky-300/25 blur-3xl" />
 
-      {/* Parallax 3D Network + Floating Technology Icons */}
+      {/* Large Concentric Circular Lines */}
+      <div className="absolute inset-0 flex items-center justify-center">
+        <motion.div
+          animate={reduced ? undefined : { rotate: 360 }}
+          transition={{ duration: 90, repeat: Infinity, ease: 'linear' }}
+          className="w-[460px] h-[460px] sm:w-[680px] sm:h-[680px] lg:w-[860px] lg:h-[860px] rounded-full border border-cyan-400/25 border-dashed flex items-center justify-center"
+        >
+          <div className="w-[340px] h-[340px] sm:w-[520px] sm:h-[520px] lg:w-[660px] lg:h-[660px] rounded-full border border-sky-300/35 flex items-center justify-center">
+            <div className="w-[240px] h-[240px] sm:w-[370px] sm:h-[370px] lg:w-[470px] lg:h-[470px] rounded-full border border-cyan-300/35" />
+          </div>
+        </motion.div>
+
+        <motion.div
+          animate={reduced ? undefined : { scale: [1, 1.035, 1], opacity: [0.35, 0.65, 0.35] }}
+          transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute w-[560px] h-[560px] sm:w-[820px] sm:h-[820px] lg:w-[1060px] lg:h-[1060px] rounded-full border border-cyan-300/25"
+        />
+      </div>
+
+      {/* Parallax Floating Decorative Icons + Subtle Network Nodes */}
       <motion.div
         className="absolute inset-0"
         style={reduced ? undefined : { x: layerX, y: layerY, rotateX, rotateY }}
       >
-        {/* Network Connection Nodes SVG */}
-        <svg className="hidden md:block absolute inset-0 w-full h-full opacity-35" viewBox="0 0 1200 800" fill="none">
+        <svg className="hidden md:block absolute inset-0 w-full h-full opacity-45" viewBox="0 0 1200 800" fill="none">
           <defs>
-            <linearGradient id="sx-net-line" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.5" />
-              <stop offset="50%" stopColor="#a855f7" stopOpacity="0.6" />
-              <stop offset="100%" stopColor="#3b82f6" stopOpacity="0.4" />
+            <linearGradient id="sx-light-net" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#06D6E8" stopOpacity="0.45" />
+              <stop offset="50%" stopColor="#4775FF" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#8B2CF5" stopOpacity="0.3" />
             </linearGradient>
           </defs>
           <path
-            d="M110 160 L260 350 L600 100 L960 140 L930 340 L1050 540 M150 580 L260 350 M930 340 L600 100"
-            stroke="url(#sx-net-line)"
+            d="M110 155 L260 345 L600 95 L960 140 L930 340 L1050 540 M150 580 L260 345 M930 340 L600 95"
+            stroke="url(#sx-light-net)"
             strokeWidth="1.2"
             strokeDasharray="6 6"
           />
-          {[
-            [110, 160],
-            [260, 350],
-            [600, 100],
-            [960, 140],
-            [930, 340],
-            [1050, 540],
-            [150, 580],
-          ].map(([cx, cy], idx) => (
-            <circle key={idx} cx={cx} cy={cy} r="4" fill="#38bdf8" opacity="0.7" />
-          ))}
         </svg>
 
-        {/* Floating 3D Technology Icons */}
         {FLOATING_NODES.map(({ Icon, x, y, delay, color, hideTablet }) => (
           <motion.div
             key={x + y}
             style={{ left: x, top: y }}
-            className={`absolute ${hideTablet ? 'hidden lg:flex' : 'hidden md:flex'} items-center justify-center w-14 h-14 rounded-2xl border backdrop-blur-md shadow-lg shadow-purple-950/40 ${color}`}
+            className={`absolute ${hideTablet ? 'hidden lg:flex' : 'hidden sm:flex'} items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border backdrop-blur-md ${color}`}
             animate={
               reduced
                 ? undefined
                 : {
-                    y: [-10, 10, -10],
-                    rotateZ: [-3, 3, -3],
-                    rotateY: [-8, 8, -8],
+                    y: [-8, 8, -8],
+                    rotateZ: [-2.5, 2.5, -2.5],
                   }
             }
             transition={{
@@ -139,22 +188,21 @@ export function Futuristic3DBackground() {
               delay,
             }}
           >
-            <Icon className="w-6 h-6" />
+            <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
           </motion.div>
         ))}
 
-        {/* Continuous Subtle Particles */}
         {PARTICLES.map((p) => (
           <motion.span
             key={p.id}
             style={{ left: p.left, top: p.top, width: p.size, height: p.size }}
-            className="absolute rounded-full bg-cyan-300/70 shadow-[0_0_8px_rgba(34,211,238,0.8)]"
+            className="hidden sm:block absolute rounded-full bg-cyan-400/50 shadow-[0_0_8px_rgba(6,214,232,0.45)]"
             animate={
               reduced
                 ? undefined
                 : {
-                    y: [0, -24, 0],
-                    opacity: [0.25, 0.9, 0.25],
+                    y: [0, -18, 0],
+                    opacity: [0.25, 0.75, 0.25],
                   }
             }
             transition={{

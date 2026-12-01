@@ -136,7 +136,7 @@ function ProviderBadgeIcon({ provider }: { provider: ProviderType }) {
 
   return (
     <svg width="15" height="15" viewBox="0 0 18 18" fill="none">
-      <g stroke="#E87B58" strokeWidth="1.35" strokeLinecap="round">
+      <g stroke="#252525" strokeWidth="1.35" strokeLinecap="round">
         <line x1="9" y1="2.2" x2="9" y2="15.8" />
         <line x1="2.2" y1="9" x2="15.8" y2="9" />
         <line x1="4.1" y1="4.1" x2="13.9" y2="13.9" />
@@ -628,8 +628,8 @@ export default function AIComposer({
           --submit-ready-color: #f4f4f6;
 
           --switch-off-bg: #484852;
-          --accent-blue: #1d74f5;
-          --accent-coral: #e87b58;
+          --accent-blue: #000000;
+          --accent-coral: #252525;
 
           --pro-banner-bg:
             radial-gradient(ellipse 52% 130% at 81% 50%, rgba(58, 126, 86, 0.56) 0%, rgba(34, 78, 52, 0.32) 48%, rgba(24, 24, 28, 0.96) 85%),
@@ -702,8 +702,8 @@ export default function AIComposer({
           --submit-ready-color: #ffffff;
 
           --switch-off-bg: #d0d0d8;
-          --accent-blue: #1d74f5;
-          --accent-coral: #e87b58;
+          --accent-blue: #000000;
+          --accent-coral: #252525;
 
           --pro-banner-bg:
             radial-gradient(ellipse 52% 130% at 81% 50%, rgba(52, 168, 108, 0.24) 0%, rgba(110, 205, 150, 0.12) 48%, rgba(255, 255, 255, 0.98) 85%),
@@ -711,15 +711,15 @@ export default function AIComposer({
           --pro-banner-border: rgba(24, 24, 28, 0.085);
           --pro-banner-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.08), -1px 0 0 0 rgba(45, 160, 100, 0.18) inset;
           --pro-banner-mask: linear-gradient(90deg, rgba(24,24,28,0.03) 0%, rgba(24,24,28,0.04) 55%, rgba(45, 160, 100, 0.32) 85%, rgba(45, 160, 100, 0.18) 100%);
-          --pro-link-color: #3b63e6;
+          --pro-link-color: #111111;
           --pro-link-underline: rgba(59, 99, 230, 0.4);
-          --pro-link-hover: #1d4ed8;
+          --pro-link-hover: #000000;
           --upgrade-btn-bg: rgba(36, 138, 84, 0.15);
           --upgrade-btn-border: rgba(36, 138, 84, 0.35);
-          --upgrade-btn-text: #145332;
+          --upgrade-btn-text: #111111;
           --upgrade-btn-hover-bg: rgba(36, 138, 84, 0.24);
           --upgrade-btn-hover-border: rgba(36, 138, 84, 0.5);
-          --dismiss-color: #5b7667;
+          --dismiss-color: #777777;
 
           --toast-bg: rgba(255, 255, 255, 0.95);
           --toast-border: rgba(24, 24, 28, 0.1);
@@ -935,7 +935,7 @@ export default function AIComposer({
         .aic-record-btn.recording {
           background: rgba(239, 68, 68, 0.16);
           border-color: rgba(239, 68, 68, 0.45);
-          color: #ef4444;
+          color: #252525;
         }
 
         .aic-record-label {
@@ -1103,12 +1103,12 @@ export default function AIComposer({
         }
 
         .aic-fav-star-btn:hover {
-          color: #facc15;
+          color: #777777;
           transform: scale(1.16);
         }
 
         .aic-fav-star-btn.starred {
-          color: #facc15;
+          color: #777777;
         }
 
         .aic-fav-star-btn:active {
@@ -1719,8 +1719,8 @@ export default function AIComposer({
                         width="12"
                         height="12"
                         viewBox="0 0 16 16"
-                        fill={modelFilterTab === 'fav' ? '#FACC15' : 'none'}
-                        stroke={modelFilterTab === 'fav' ? '#FACC15' : 'currentColor'}
+                        fill={modelFilterTab === 'fav' ? '#777777' : 'none'}
+                        stroke={modelFilterTab === 'fav' ? '#777777' : 'currentColor'}
                         strokeWidth="1.4"
                         strokeLinejoin="round"
                         className="flex-shrink-0"
@@ -1854,8 +1854,8 @@ export default function AIComposer({
                                     width="13.5"
                                     height="13.5"
                                     viewBox="0 0 16 16"
-                                    fill="#FACC15"
-                                    stroke="#FACC15"
+                                    fill="#777777"
+                                    stroke="#777777"
                                     strokeWidth="1.2"
                                     strokeLinejoin="round"
                                   >

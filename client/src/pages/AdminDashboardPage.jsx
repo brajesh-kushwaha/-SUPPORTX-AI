@@ -25,7 +25,7 @@ import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { StatusBadge } from '../components/StatusBadge';
 
-const PIE_COLORS = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#f43f5e'];
+const PIE_COLORS = ['#06D6E8', '#4775FF', '#8B2CF5', '#101D3A', '#38BDF8'];
 
 const SIMULATED_ADMIN_DATA = {
   analytics: {
@@ -208,21 +208,21 @@ export function AdminDashboardPage() {
   if (!isStaff) {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
-        <AlertTriangle className="w-10 h-10 text-rose-600 mx-auto" />
-        <h1 className="text-xl font-bold text-slate-900">Staff Authorization Required</h1>
-        <p className="text-sm text-slate-600">
+        <AlertTriangle className="w-10 h-10 text-[#101D3A] mx-auto" />
+        <h1 className="text-xl font-bold text-[#101D3A]">Staff Authorization Required</h1>
+        <p className="text-sm text-slate-500">
           Sign in with a Support Agent or Business Admin account to access the operations console.
         </p>
         <div className="flex flex-wrap justify-center gap-3 pt-2">
           <button
             onClick={() => login('admin@supportx.ai', 'SupportX@123')}
-            className="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition"
+            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#8B2CF5] via-[#4775FF] to-[#06D6E8] hover:brightness-110 text-white shadow-sm shadow-cyan-500/20 text-xs font-semibold transition"
           >
             Quick Demo Admin (Meera)
           </button>
           <button
             onClick={() => login('agent@supportx.ai', 'SupportX@123')}
-            className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition"
+            className="px-4 py-2.5 rounded-xl bg-gradient-to-br from-[#101D3A] via-[#13284D] to-[#17365A] hover:brightness-110 text-white text-xs font-semibold transition"
           >
             Quick Demo Agent (Rohan)
           </button>
@@ -237,13 +237,13 @@ export function AdminDashboardPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">SupportX Operations & Admin Console</h1>
-          <p className="text-sm text-slate-600">
+          <h1 className="text-2xl font-bold text-[#101D3A]">SupportX Operations & Admin Console</h1>
+          <p className="text-sm text-slate-500">
             Manage escalated tickets, approve refunds/cancellations, and monitor AI multi-agent activity.
           </p>
         </div>
 
-        <div className="flex gap-1.5 bg-slate-200/70 p-1 rounded-xl">
+        <div className="flex gap-1.5 bg-[#DDFBFF] p-1 rounded-xl">
           {[
             { id: 'tickets', label: `Ticket Queue (${kpis.escalatedTickets || 0} Escalated)` },
             { id: 'approvals', label: `Approvals (${kpis.pendingApprovals || 0})` },
@@ -254,7 +254,7 @@ export function AdminDashboardPage() {
               key={t.id}
               onClick={() => setTab(t.id)}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
-                tab === t.id ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                tab === t.id ? 'bg-white text-[#101D3A] shadow-xs' : 'text-slate-500 hover:text-[#101D3A]'
               }`}
             >
               {t.label}
@@ -264,52 +264,52 @@ export function AdminDashboardPage() {
       </div>
 
       {feedback && (
-        <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+        <div className="p-3 rounded-xl bg-[#F8FAFF] border border-cyan-200/80 text-[#101D3A] text-xs font-medium">
           {feedback}
         </div>
       )}
 
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+        <div className="bg-white p-4 rounded-2xl border border-cyan-200/80 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#F8FAFF] text-[#101D3A] flex items-center justify-center">
             <AlertTriangle className="w-5 h-5" />
           </div>
           <div>
             <p className="text-xs text-slate-500">Escalated Tickets</p>
-            <p className="text-xl font-bold text-slate-900">{kpis.escalatedTickets ?? 0}</p>
+            <p className="text-xl font-bold text-[#101D3A]">{kpis.escalatedTickets ?? 0}</p>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+        <div className="bg-white p-4 rounded-2xl border border-cyan-200/80 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#F8FAFF] text-[#101D3A] flex items-center justify-center">
             <Ticket className="w-5 h-5" />
           </div>
           <div>
             <p className="text-xs text-slate-500">Pending Approvals</p>
-            <p className="text-xl font-bold text-slate-900">{kpis.pendingApprovals ?? 0}</p>
+            <p className="text-xl font-bold text-[#101D3A]">{kpis.pendingApprovals ?? 0}</p>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+        <div className="bg-white p-4 rounded-2xl border border-cyan-200/80 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#F8FAFF] text-[#101D3A] flex items-center justify-center">
             <DollarSign className="w-5 h-5" />
           </div>
           <div>
             <p className="text-xs text-slate-500">Paid Order Revenue</p>
-            <p className="text-xl font-bold text-slate-900">
+            <p className="text-xl font-bold text-[#101D3A]">
               ₹{Number(kpis.totalRevenue || 0).toLocaleString('en-IN')}
             </p>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+        <div className="bg-white p-4 rounded-2xl border border-cyan-200/80 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[#F8FAFF] text-[#101D3A] flex items-center justify-center">
             <Activity className="w-5 h-5" />
           </div>
           <div>
             <p className="text-xs text-slate-500">AI Actions Logged</p>
-            <p className="text-xl font-bold text-slate-900">{kpis.aiActionsExecuted ?? 0}</p>
+            <p className="text-xl font-bold text-[#101D3A]">{kpis.aiActionsExecuted ?? 0}</p>
           </div>
         </div>
       </div>
@@ -317,23 +317,23 @@ export function AdminDashboardPage() {
       {/* TAB 1: TICKET QUEUE & HUMAN HANDOFF */}
       {tab === 'tickets' && (
         <div className="grid lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 max-h-[600px] overflow-y-auto">
+          <div className="lg:col-span-5 bg-white rounded-2xl border border-cyan-200/80 divide-y divide-cyan-100 max-h-[600px] overflow-y-auto">
             {tickets.map((t) => (
               <button
                 key={t.id}
                 onClick={() => openTicket(t)}
-                className={`w-full text-left p-4 hover:bg-slate-50 transition space-y-1.5 ${
-                  selectedTicket?.id === t.id ? 'bg-indigo-50/70' : ''
+                className={`w-full text-left p-4 hover:bg-[#F8FAFF] transition space-y-1.5 ${
+                  selectedTicket?.id === t.id ? 'bg-[#F8FAFF]' : ''
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-900">{t.ticket_number}</span>
+                  <span className="text-xs font-bold text-[#101D3A]">{t.ticket_number}</span>
                   <div className="flex gap-1.5">
                     <StatusBadge status={t.priority} />
                     <StatusBadge status={t.status} />
                   </div>
                 </div>
-                <p className="text-sm font-semibold text-slate-800">{t.subject}</p>
+                <p className="text-sm font-semibold text-[#101D3A]">{t.subject}</p>
                 <p className="text-xs text-slate-500">
                   {t.customer_name} ({t.customer_email}) {t.order_number ? `• ${t.order_number}` : ''}
                 </p>
@@ -341,16 +341,16 @@ export function AdminDashboardPage() {
             ))}
           </div>
 
-          <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+          <div className="lg:col-span-7 bg-white rounded-2xl border border-cyan-200/80 p-5 space-y-4">
             {!ticketDetail ? (
               <div className="py-16 text-center text-sm text-slate-500">
                 Select a ticket on the left to inspect its AI summary, order context, and full conversation history.
               </div>
             ) : (
               <>
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-cyan-100 pb-3">
                   <div>
-                    <h2 className="font-bold text-slate-900">
+                    <h2 className="font-bold text-[#101D3A]">
                       {ticketDetail.ticket.ticket_number} — {ticketDetail.ticket.subject}
                     </h2>
                     <p className="text-xs text-slate-500">
@@ -361,11 +361,11 @@ export function AdminDashboardPage() {
                 </div>
 
                 {ticketDetail.ticket.ai_summary && (
-                  <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs space-y-1">
-                    <p className="font-bold text-rose-900">AI Escalation Summary</p>
-                    <p className="text-slate-800">{ticketDetail.ticket.ai_summary}</p>
+                  <div className="p-3.5 rounded-xl bg-[#F8FAFF] border border-cyan-200/80 text-xs space-y-1">
+                    <p className="font-bold text-[#101D3A]">AI Escalation Summary</p>
+                    <p className="text-[#101D3A]">{ticketDetail.ticket.ai_summary}</p>
                     {ticketDetail.ticket.escalation_reason && (
-                      <p className="text-rose-700 font-medium">
+                      <p className="text-[#101D3A] font-medium">
                         Reason: {ticketDetail.ticket.escalation_reason}
                       </p>
                     )}
@@ -373,9 +373,9 @@ export function AdminDashboardPage() {
                 )}
 
                 {ticketDetail.order && (
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs flex items-center justify-between">
+                  <div className="p-3 rounded-xl bg-[#F8FAFF] border border-cyan-200/80 text-xs flex items-center justify-between">
                     <span className="inline-flex items-center gap-1.5 font-semibold">
-                      <Package className="w-4 h-4 text-indigo-600" />
+                      <Package className="w-4 h-4 text-[#101D3A]" />
                       Order {ticketDetail.order.order_number} (₹{ticketDetail.order.total_amount})
                     </span>
                     <div className="flex gap-1.5">
@@ -389,13 +389,13 @@ export function AdminDashboardPage() {
                   <p className="text-xs font-bold text-slate-700 inline-flex items-center gap-1.5">
                     <MessageSquare className="w-3.5 h-3.5" /> Conversation History
                   </p>
-                  <div className="max-h-56 overflow-y-auto space-y-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div className="max-h-56 overflow-y-auto space-y-2 p-3 rounded-xl bg-[#F8FAFF] border border-cyan-200/80">
                     {ticketDetail.messages.length === 0 ? (
                       <p className="text-xs text-slate-500">{ticketDetail.ticket.description}</p>
                     ) : (
                       ticketDetail.messages.map((m) => (
-                        <div key={m.id} className="text-xs p-2.5 rounded-lg bg-white border border-slate-100">
-                          <span className="font-bold capitalize text-indigo-700">
+                        <div key={m.id} className="text-xs p-2.5 rounded-lg bg-white border border-cyan-100">
+                          <span className="font-bold capitalize text-[#101D3A]">
                             {m.sender.replaceAll('_', ' ')}
                             {m.agent_name ? ` (${m.agent_name})` : ''}:{' '}
                           </span>
@@ -406,20 +406,20 @@ export function AdminDashboardPage() {
                   </div>
                 </div>
 
-                <form onSubmit={sendAgentReply} className="space-y-2.5 pt-2 border-t border-slate-100">
+                <form onSubmit={sendAgentReply} className="space-y-2.5 pt-2 border-t border-cyan-100">
                   <textarea
                     rows={2}
                     required
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
                     placeholder="Write human specialist reply to customer..."
-                    className="w-full p-3 rounded-xl border border-slate-200 text-sm"
+                    className="w-full p-3 rounded-xl border border-cyan-200/80 text-sm"
                   />
                   <div className="flex items-center justify-between">
                     <select
                       value={replyStatus}
                       onChange={(e) => setReplyStatus(e.target.value)}
-                      className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs"
+                      className="px-3 py-1.5 rounded-xl border border-cyan-200/80 text-xs"
                     >
                       <option value="in_progress">Mark In Progress</option>
                       <option value="resolved">Mark Resolved</option>
@@ -427,7 +427,7 @@ export function AdminDashboardPage() {
                     </select>
                     <button
                       type="submit"
-                      className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center gap-1.5"
+                      className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#8B2CF5] via-[#4775FF] to-[#06D6E8] hover:brightness-110 text-white shadow-sm shadow-cyan-500/20 text-xs font-semibold inline-flex items-center gap-1.5"
                     >
                       <Send className="w-3.5 h-3.5" /> Send Reply
                     </button>
@@ -441,7 +441,7 @@ export function AdminDashboardPage() {
 
       {/* TAB 2: HUMAN APPROVAL CONSOLE (REFUNDS, RETURNS, CANCELLATIONS) */}
       {tab === 'approvals' && (
-        <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
+        <div className="bg-white rounded-2xl border border-cyan-200/80 divide-y divide-cyan-100">
           {requests.length === 0 ? (
             <div className="p-10 text-center text-sm text-slate-500">
               No cancellation, return, or refund requests yet.
@@ -451,8 +451,8 @@ export function AdminDashboardPage() {
               <div key={r.id} className="p-4 flex flex-wrap items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-slate-900 text-sm">{r.request_number}</span>
-                    <span className="text-xs font-semibold uppercase px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">
+                    <span className="font-bold text-[#101D3A] text-sm">{r.request_number}</span>
+                    <span className="text-xs font-semibold uppercase px-2 py-0.5 rounded bg-[#F8FAFF] text-[#101D3A]">
                       {r.request_type}
                     </span>
                     <StatusBadge status={r.status} />
@@ -468,13 +468,13 @@ export function AdminDashboardPage() {
                   <div className="flex gap-2">
                     <button
                       onClick={() => handleReview(r.id, 'approved')}
-                      className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1"
+                      className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#8B2CF5] via-[#4775FF] to-[#06D6E8] hover:brightness-110 text-white shadow-sm shadow-cyan-500/20 text-xs font-semibold inline-flex items-center gap-1 transition"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" /> Approve & Process
                     </button>
                     <button
                       onClick={() => handleReview(r.id, 'rejected')}
-                      className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold inline-flex items-center gap-1"
+                      className="px-3.5 py-2 rounded-xl bg-[#FFFFFF] hover:bg-[#F8FAFF] text-[#101D3A] border border-cyan-200/80 text-xs font-semibold inline-flex items-center gap-1 transition"
                     >
                       <XCircle className="w-3.5 h-3.5" /> Reject
                     </button>
@@ -489,22 +489,22 @@ export function AdminDashboardPage() {
       {/* TAB 3: RECHARTS ANALYTICS */}
       {tab === 'analytics' && analytics && (
         <div className="grid md:grid-cols-2 gap-6">
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
-            <h3 className="font-bold text-slate-900 text-sm">Tickets by Status</h3>
+          <div className="bg-white p-5 rounded-2xl border border-cyan-200/80 space-y-3">
+            <h3 className="font-bold text-[#101D3A] text-sm">Tickets by Status</h3>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={analytics.charts.ticketsByStatus}>
                   <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                   <Tooltip />
-                  <Bar dataKey="value" fill="#4f46e5" radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="value" fill="#06D6E8" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
 
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
-            <h3 className="font-bold text-slate-900 text-sm">Multi-Agent Activity Distribution</h3>
+          <div className="bg-white p-5 rounded-2xl border border-cyan-200/80 space-y-3">
+            <h3 className="font-bold text-[#101D3A] text-sm">Multi-Agent Activity Distribution</h3>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -534,29 +534,29 @@ export function AdminDashboardPage() {
             </div>
           </div>
 
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
-            <h3 className="font-bold text-slate-900 text-sm">Orders by Status</h3>
+          <div className="bg-white p-5 rounded-2xl border border-cyan-200/80 space-y-3">
+            <h3 className="font-bold text-[#101D3A] text-sm">Orders by Status</h3>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={analytics.charts.ordersByStatus}>
                   <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                   <Tooltip />
-                  <Bar dataKey="value" fill="#10b981" radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="value" fill="#4775FF" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
 
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-3">
-            <h3 className="font-bold text-slate-900 text-sm">Tickets by Category</h3>
+          <div className="bg-white p-5 rounded-2xl border border-cyan-200/80 space-y-3">
+            <h3 className="font-bold text-[#101D3A] text-sm">Tickets by Category</h3>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={analytics.charts.ticketsByCategory}>
                   <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                   <Tooltip />
-                  <Bar dataKey="value" fill="#f59e0b" radius={[8, 8, 0, 0]} />
+                  <Bar dataKey="value" fill="#8B2CF5" radius={[8, 8, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -566,9 +566,9 @@ export function AdminDashboardPage() {
 
       {/* TAB 4: AI AGENT AUDIT LOGS */}
       {tab === 'logs' && (
-        <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+        <div className="bg-white rounded-2xl border border-cyan-200/80 overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+            <thead className="bg-[#F8FAFF] border-b border-cyan-200/80 text-slate-500">
               <tr>
                 <th className="p-3">Agent</th>
                 <th className="p-3">Action</th>
@@ -577,10 +577,10 @@ export function AdminDashboardPage() {
                 <th className="p-3">Timestamp</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-cyan-100">
               {logs.map((l) => (
                 <tr key={l.id}>
-                  <td className="p-3 font-semibold text-indigo-700">{l.agent_name}</td>
+                  <td className="p-3 font-semibold text-[#101D3A]">{l.agent_name}</td>
                   <td className="p-3 font-mono">{l.action_name}</td>
                   <td className="p-3 text-slate-700 max-w-md truncate">{l.output_summary}</td>
                   <td className="p-3">

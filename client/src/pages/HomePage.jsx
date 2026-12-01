@@ -20,31 +20,31 @@ const AGENTS = [
     name: 'Agent 1: Customer Understanding',
     desc: 'Detects 10 intents, sentiment, urgency, budget entities, and routes to the right specialist.',
     icon: Cpu,
-    color: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    color: 'bg-[#F8FAFF] text-[#101D3A] border-cyan-200/80',
   },
   {
     name: 'Agent 2: Data Retrieval',
     desc: 'Queries live orders, products, FAQs, and policies with strict authentication & ownership checks.',
     icon: Database,
-    color: 'bg-sky-50 text-sky-700 border-sky-200',
+    color: 'bg-[#F8FAFF] text-[#101D3A] border-cyan-200/80',
   },
   {
     name: 'Agent 3: Action Execution',
     desc: 'Runs 7 validated backend tools: tickets, cancellations (with confirmation), returns & pending refunds.',
     icon: ShieldCheck,
-    color: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    color: 'bg-[#F8FAFF] text-[#101D3A] border-cyan-200/80',
   },
   {
     name: 'Agent 4: Escalation Agent',
     desc: 'Detects anger, payment failures, or human requests and sends AI summaries to the Admin Queue.',
     icon: AlertTriangle,
-    color: 'bg-rose-50 text-rose-700 border-rose-200',
+    color: 'bg-[#F8FAFF] text-[#101D3A] border-cyan-200/80',
   },
   {
     name: 'Agent 5: Sales Assistant',
     desc: 'Matches budget & specs against real inventory, compares products, and suggests in-stock alternatives.',
     icon: Sparkles,
-    color: 'bg-violet-50 text-violet-700 border-violet-200',
+    color: 'bg-[#F8FAFF] text-[#101D3A] border-cyan-200/80',
   },
 ];
 
@@ -72,56 +72,83 @@ export function HomePage({ onAskProductAI }) {
 
   return (
     <div className="space-y-16 pb-16">
-      {/* Hero */}
-      <section className="bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-22 grid lg:grid-cols-2 gap-10 items-center">
+      {/* Light White + Cyan Gradient Dashboard Hero */}
+      <section className="relative overflow-hidden border-b border-cyan-200/80 bg-gradient-to-br from-[#F8FAFF] via-[#DDFBFF]/75 to-[#E5F0FF]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full border border-cyan-300/40"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full border border-sky-300/40"
+        />
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 grid lg:grid-cols-2 gap-10 items-center">
           <div className="space-y-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-semibold">
-              <Bot className="w-4 h-4" />
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/90 border border-cyan-300 text-[#101D3A] text-xs font-semibold shadow-xs">
+              <Bot className="w-4 h-4 text-[#0891B2]" />
               <span>Multi-Agent E-Commerce AI Platform</span>
               {health && (
-                <span className="ml-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">
+                <span className="ml-1 px-2 py-0.5 rounded-full bg-[#DDFBFF] text-[#0891B2] border border-cyan-200">
                   DB: {health.dbMode}
                 </span>
               )}
             </div>
 
-            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-tight text-[#101D3A]">
               Support Smarter. <br />
-              <span className="text-indigo-400">Shop Smarter.</span> Respond Faster.
+              <span className="text-[#0891B2]">Shop Smarter.</span> Respond Faster.
             </h1>
 
-            <p className="text-slate-300 text-base sm:text-lg max-w-xl leading-relaxed">
+            <p className="text-slate-600 text-base sm:text-lg max-w-xl leading-relaxed">
               SupportX AI combines multi-marketplace price comparison (Bright Data) with Google ADK
               multi-agent orchestration for shopping recommendations, order tracking, and support escalation.
             </p>
 
+            {/* White Dashboard Statistic Strip */}
+            <div className="grid grid-cols-3 gap-3 max-w-lg">
+              {[
+                { label: 'Active Agents', value: '5 ADK' },
+                { label: 'Marketplaces', value: 'Verified' },
+                { label: 'Support SLA', value: '24/7 AI' },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className="bg-white/90 rounded-2xl border border-cyan-200 p-3 shadow-[0_6px_18px_rgba(6,214,232,0.08)]"
+                >
+                  <p className="text-lg font-extrabold text-[#101D3A]">{stat.value}</p>
+                  <p className="text-[11px] font-semibold text-[#0891B2]">{stat.label}</p>
+                </div>
+              ))}
+            </div>
+
             <div className="flex flex-wrap gap-3">
               <Link
                 to="/compare"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold transition shadow-lg shadow-indigo-600/30"
+                style={{ backgroundImage: 'linear-gradient(90deg, #8B2CF5 0%, #4775FF 50%, #06D6E8 100%)' }}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-white font-semibold transition shadow-[0_10px_28px_rgba(71,117,255,0.3)] hover:brightness-110"
               >
                 Compare Marketplace Prices <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 to="/support"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold border border-white/15 transition"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white hover:bg-[#DDFBFF]/60 text-[#101D3A] font-semibold border border-cyan-300 shadow-xs transition"
               >
                 AI Support Workspace
               </Link>
             </div>
           </div>
 
-          {/* Live Architecture Preview Card */}
-          <div className="bg-white/5 border border-white/10 rounded-3xl p-6 backdrop-blur space-y-4">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
+          {/* Dark Navy 5-Agent Architecture Preview Card */}
+          <div className="bg-gradient-to-br from-[#101D3A] via-[#13284D] to-[#17365A] border border-[rgba(0,210,255,0.45)] shadow-[0_20px_50px_rgba(6,214,232,0.18)] rounded-3xl p-6 space-y-4 text-white">
+            <div className="flex items-center justify-between border-b border-cyan-400/20 pb-3">
               <span className="text-sm font-semibold text-white">5-Agent Orchestration Pipeline</span>
-              <span className="text-xs text-emerald-400 font-medium">Policy & Ownership Guarded</span>
+              <span className="text-xs text-cyan-300 font-medium">Policy & Ownership Guarded</span>
             </div>
             <div className="space-y-3">
               {AGENTS.map((a) => (
-                <div key={a.name} className="flex items-start gap-3 p-3 rounded-xl bg-white/5 border border-white/5">
-                  <a.icon className="w-5 h-5 text-indigo-300 shrink-0 mt-0.5" />
+                <div key={a.name} className="flex items-start gap-3 p-3 rounded-xl bg-white/5 border border-cyan-400/15">
+                  <a.icon className="w-5 h-5 text-[#06D6E8] shrink-0 mt-0.5" />
                   <div>
                     <p className="text-sm font-semibold text-white">{a.name}</p>
                     <p className="text-xs text-slate-300 mt-0.5">{a.desc}</p>
@@ -137,12 +164,12 @@ export function HomePage({ onAskProductAI }) {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="flex items-end justify-between">
           <div>
-            <h2 className="text-2xl font-bold text-slate-900">Featured Live Catalog</h2>
-            <p className="text-sm text-slate-600">
+            <h2 className="text-2xl font-bold text-[#101D3A]">Featured Live Catalog</h2>
+            <p className="text-sm text-slate-500">
               Real-time inventory queried directly by our Sales Assistant Agent.
             </p>
           </div>
-          <Link to="/shop" className="text-sm font-semibold text-indigo-600 hover:text-indigo-700 inline-flex items-center gap-1">
+          <Link to="/shop" className="text-sm font-semibold text-[#101D3A] hover:text-[#101D3A] inline-flex items-center gap-1">
             Browse all products <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -164,8 +191,8 @@ export function HomePage({ onAskProductAI }) {
       {recentlyViewed.length > 0 && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-slate-900">Recently Viewed Products</h2>
-            <Link to="/wishlist" className="text-sm font-semibold text-indigo-600 hover:underline">
+            <h2 className="text-2xl font-bold text-[#101D3A]">Recently Viewed Products</h2>
+            <Link to="/wishlist" className="text-sm font-semibold text-[#101D3A] hover:underline">
               Saved Wishlist
             </Link>
           </div>
@@ -174,16 +201,16 @@ export function HomePage({ onAskProductAI }) {
               <Link
                 key={item.id}
                 to={`/products/${encodeURIComponent(item.id)}`}
-                className="bg-white rounded-2xl border border-slate-200 p-4 hover:shadow-md hover:border-indigo-300 transition space-y-2"
+                className="bg-white rounded-2xl border border-cyan-200/80 p-4 hover:shadow-md hover:border-cyan-200/80 transition space-y-2"
               >
-                <div className="aspect-[4/3] rounded-xl bg-slate-100 overflow-hidden">
+                <div className="aspect-[4/3] rounded-xl bg-[#F8FAFF] overflow-hidden">
                   {item.images[0] ? (
                     <img src={item.images[0]} alt={item.name} className="w-full h-full object-cover" />
                   ) : null}
                 </div>
-                <p className="text-xs font-semibold uppercase text-indigo-600">{item.brand}</p>
-                <p className="text-sm font-bold text-slate-900 line-clamp-2">{item.name}</p>
-                <p className="text-base font-extrabold text-slate-900">
+                <p className="text-xs font-semibold uppercase text-[#101D3A]">{item.brand}</p>
+                <p className="text-sm font-bold text-[#101D3A] line-clamp-2">{item.name}</p>
+                <p className="text-base font-extrabold text-[#101D3A]">
                   {formatINR(item.currentPrice, item.currency)}
                 </p>
               </Link>
@@ -195,22 +222,22 @@ export function HomePage({ onAskProductAI }) {
       {/* FAQs */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Transparent Policies & FAQs</h2>
-          <p className="text-sm text-slate-600">
+          <h2 className="text-2xl font-bold text-[#101D3A]">Transparent Policies & FAQs</h2>
+          <p className="text-sm text-slate-500">
             Grounded knowledge retrieved by Agent 2 with zero policy hallucinations.
           </p>
         </div>
         <div className="grid md:grid-cols-2 gap-4">
           {faqs.map((faq) => (
-            <div key={faq.id} className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-2">
-              <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-indigo-600">
+            <div key={faq.id} className="bg-white p-5 rounded-2xl border border-cyan-200/80 shadow-xs space-y-2">
+              <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-[#101D3A]">
                 {faq.category}
               </span>
-              <h3 className="font-semibold text-slate-900 flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-1" />
+              <h3 className="font-semibold text-[#101D3A] flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#101D3A] shrink-0 mt-1" />
                 {faq.question}
               </h3>
-              <p className="text-sm text-slate-600 leading-relaxed">{faq.answer}</p>
+              <p className="text-sm text-slate-500 leading-relaxed">{faq.answer}</p>
             </div>
           ))}
         </div>

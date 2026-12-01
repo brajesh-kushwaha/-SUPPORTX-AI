@@ -139,8 +139,8 @@ export function LoginPage() {
   }
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#050816] text-white flex flex-col">
-      {/* Interactive 3D Animated Background */}
+    <div className="relative flex-1 w-full overflow-x-hidden bg-[#F8FAFF] text-[#101D3A] flex flex-col">
+      {/* Interactive Light White + Cyan Gradient 3D Background */}
       <Futuristic3DBackground />
 
       {/* Header */}

@@ -651,7 +651,7 @@ function ChartTile({ history, benchmark, fmt, accent, reduced }: { history: numb
 function AllocationTile({ allocation, fmt, accent, accent2 }: { allocation: Web3Allocation[]; fmt: Fmt; accent: string; accent2: string }) {
   const mounted = useMounted();
   const total = allocation.reduce((s, a) => s + a.value, 0);
-  const colors = [accent, accent2, "oklch(0.78 0.04 280)", "oklch(0.6 0.03 280)", "oklch(0.42 0.02 280)"];
+  const colors = [accent, accent2, "#D9D9D9", "#777777", "#252525"];
   const [hover, setHover] = React.useState<number | null>(null);
 
   return (
@@ -983,8 +983,8 @@ export function Web3Bento({
   liquidity = DEMO.liquidity,
   activity = DEMO.activity,
   cards,
-  accent = "oklch(0.89 0.2 128)",
-  accent2 = "oklch(0.74 0.12 300)",
+  accent = "#111111",
+  accent2 = "#777777",
   locale = "en-US",
   className,
 }: Web3BentoProps) {
@@ -1023,7 +1023,7 @@ export function Web3Bento({
             cards ?? [
               { id: "k3", label: "Savings", last4: "3368", holder: "Roman Vasnev", expiry: "09/29", balance: "$12,480", color: "oklch(0.82 0.11 55)", color2: "oklch(0.7 0.15 30)", ink: "oklch(0.25 0.05 40)" },
               { id: "k2", label: "Virtual", last4: "4352", holder: "Roman Vasnev", expiry: "03/28", balance: "$2,910", color: "oklch(0.8 0.1 300)", color2: "oklch(0.64 0.15 285)", ink: "oklch(0.2 0.06 290)" },
-              { id: "k1", label: "Main", last4: "6902", holder: "Roman Vasnev", expiry: "07/27", balance: "$84,316", color: accent, color2: "oklch(0.74 0.17 165)", ink: "oklch(0.22 0.06 140)" },
+              { id: "k1", label: "Main", last4: "6902", holder: "Roman Vasnev", expiry: "07/27", balance: "$84,316", color: accent, color2: "#252525", ink: "#FFFFFF" },
             ]
           }
         />

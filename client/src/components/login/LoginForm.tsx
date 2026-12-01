@@ -30,7 +30,6 @@ export function LoginForm({
 }: LoginFormProps) {
   const reduced = useReducedMotion();
 
-  // Never prefill login credentials
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -43,13 +42,12 @@ export function LoginForm({
   const [recoverySentTo, setRecoverySentTo] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // Subtle 3D tilt on glass card
   const tiltX = useMotionValue(0);
   const tiltY = useMotionValue(0);
   const springTiltX = useSpring(tiltX, { stiffness: 120, damping: 18 });
   const springTiltY = useSpring(tiltY, { stiffness: 120, damping: 18 });
-  const cardRotateX = useTransform(springTiltY, [-0.5, 0.5], [3, -3]);
-  const cardRotateY = useTransform(springTiltX, [-0.5, 0.5], [-3, 3]);
+  const cardRotateX = useTransform(springTiltY, [-0.5, 0.5], [2.5, -2.5]);
+  const cardRotateY = useTransform(springTiltX, [-0.5, 0.5], [-2.5, 2.5]);
 
   const resetErrors = () => {
     setEmailError('');
@@ -151,17 +149,17 @@ export function LoginForm({
         tiltX.set(0);
         tiltY.set(0);
       }}
-      className="relative w-full rounded-3xl bg-slate-900/60 backdrop-blur-2xl border border-white/15 shadow-[0_24px_80px_-15px_rgba(139,92,246,0.35),0_0_40px_-12px_rgba(6,182,212,0.22)] p-6 sm:p-8 transition-colors hover:border-cyan-400/35"
+      className="relative w-full rounded-3xl bg-gradient-to-br from-[#101D3A] via-[#13284D] to-[#17365A] backdrop-blur-2xl border border-[rgba(0,210,255,0.45)] shadow-[0_24px_70px_-10px_rgba(0,210,255,0.34),0_14px_40px_-12px_rgba(16,29,58,0.48)] p-6 sm:p-8 transition-colors hover:border-[rgba(0,210,255,0.7)]"
     >
       {/* Top Glowing Hairline */}
       <div
         aria-hidden="true"
-        className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/70 to-transparent"
+        className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-cyan-300/80 to-transparent"
       />
 
       {/* Top Card Branding */}
       <div className="flex flex-col items-center text-center mb-6">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-600 via-indigo-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-purple-500/35 border border-white/20 mb-4">
+        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#8B2CF5] via-[#4775FF] to-[#06D6E8] flex items-center justify-center text-white shadow-lg shadow-cyan-500/30 border border-white/25 mb-4">
           <Bot className="w-6 h-6" aria-hidden="true" />
         </div>
 
@@ -256,7 +254,7 @@ export function LoginForm({
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => onRememberMeChange(e.target.checked)}
-                className="w-4 h-4 rounded border-white/25 bg-slate-950 text-cyan-400 focus:ring-cyan-400/40"
+                className="w-4 h-4 rounded border-white/25 bg-slate-950 accent-[#06D6E8] focus:ring-cyan-400/40"
               />
               <span>Remember Me</span>
             </label>
@@ -273,9 +271,10 @@ export function LoginForm({
           <motion.button
             type="submit"
             disabled={submitting}
-            whileHover={reduced ? undefined : { scale: 1.01, y: -1 }}
+            whileHover={reduced ? undefined : { scale: 1.015, y: -1 }}
             whileTap={reduced ? undefined : { scale: 0.99 }}
-            className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 hover:from-purple-500 hover:via-indigo-500 hover:to-cyan-400 text-white text-sm font-semibold shadow-lg shadow-purple-600/30 inline-flex items-center justify-center gap-2 transition disabled:opacity-60 disabled:pointer-events-none focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+            style={{ backgroundImage: 'linear-gradient(90deg, #8B2CF5 0%, #4775FF 50%, #06D6E8 100%)' }}
+            className="w-full py-3 px-4 rounded-xl text-white text-sm font-semibold shadow-[0_10px_28px_-4px_rgba(71,117,255,0.55),0_0_18px_rgba(6,214,232,0.35)] hover:shadow-[0_14px_34px_-4px_rgba(6,214,232,0.65)] hover:brightness-110 inline-flex items-center justify-center gap-2 transition disabled:opacity-60 disabled:pointer-events-none focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
           >
             {submitting ? (
               <>
@@ -369,7 +368,8 @@ export function LoginForm({
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-white text-sm font-semibold shadow-lg shadow-purple-600/30 inline-flex items-center justify-center gap-2 transition disabled:opacity-60"
+            style={{ backgroundImage: 'linear-gradient(90deg, #8B2CF5 0%, #4775FF 50%, #06D6E8 100%)' }}
+            className="w-full py-3 px-4 rounded-xl text-white text-sm font-semibold shadow-lg shadow-cyan-500/25 hover:brightness-110 inline-flex items-center justify-center gap-2 transition disabled:opacity-60"
           >
             {submitting ? (
               <>
@@ -433,7 +433,8 @@ export function LoginForm({
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 text-white text-sm font-semibold shadow-lg shadow-purple-600/30 inline-flex items-center justify-center gap-2 disabled:opacity-60"
+              style={{ backgroundImage: 'linear-gradient(90deg, #8B2CF5 0%, #4775FF 50%, #06D6E8 100%)' }}
+              className="w-full py-3 px-4 rounded-xl text-white text-sm font-semibold shadow-lg shadow-cyan-500/25 hover:brightness-110 inline-flex items-center justify-center gap-2 transition disabled:opacity-60"
             >
               {submitting ? (
                 <>
@@ -460,16 +461,16 @@ export function LoginForm({
       )}
 
       {/* Continue with Demo Account */}
-      <div className="mt-6 pt-5 border-t border-white/10 space-y-3">
+      <div className="mt-6 pt-5 border-t border-cyan-300/15 space-y-3">
         <div className="flex items-center justify-between">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-300">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-200">
             Continue with Demo Account
           </p>
-          <span className="text-[10px] text-cyan-300/90 font-medium">Simulated Auth</span>
+          <span className="text-[10px] text-cyan-300 font-medium">Simulated Auth</span>
         </div>
 
-        <div className="space-y-2">
-          {DEMO_ACCOUNTS.map((account) => (
+        <div className="space-y-2.5">
+          {DEMO_ACCOUNTS.filter((account) => account.role !== 'admin').map((account) => (
             <DemoAccountCard
               key={account.id}
               account={account}

@@ -132,40 +132,40 @@ export function OrderProductModal({ product, onClose, onOrderSuccess }: OrderPro
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-[#101D3A]/65 backdrop-blur-xs flex items-center justify-center p-4"
     >
-      <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+      <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-cyan-200/80">
         {/* Header */}
-        <div className="p-5 border-b border-slate-100 flex items-start justify-between gap-3">
+        <div className="p-5 border-b border-cyan-100 flex items-start justify-between gap-3">
           <div className="flex gap-3.5 items-center min-w-0">
             <img
               src={product.image_url || 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80'}
               alt={product.name}
-              className="w-16 h-16 rounded-2xl object-cover bg-slate-100 shrink-0"
+              className="w-16 h-16 rounded-2xl object-cover bg-[#F8FAFF] shrink-0"
             />
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-xs text-slate-500">
-                <span className="font-bold text-indigo-600">{product.brand}</span>
+                <span className="font-bold text-[#101D3A]">{product.brand}</span>
                 <span>•</span>
                 <span>{product.category}</span>
                 <span>•</span>
-                <span className="inline-flex items-center gap-0.5 text-amber-600 font-semibold">
-                  <Star className="w-3 h-3 fill-amber-400 text-amber-400" /> {product.rating}
+                <span className="inline-flex items-center gap-0.5 text-[#101D3A] font-semibold">
+                  <Star className="w-3 h-3 fill-amber-400 text-cyan-200" /> {product.rating}
                 </span>
               </div>
-              <h3 className="font-bold text-slate-900 text-base leading-snug mt-0.5">
+              <h3 className="font-bold text-[#101D3A] text-base leading-snug mt-0.5">
                 {product.name}
               </h3>
               <div className="flex items-baseline gap-2 mt-1">
-                <span className="text-lg font-extrabold text-slate-900">
+                <span className="text-lg font-extrabold text-[#101D3A]">
                   ₹{Number(product.price).toLocaleString('en-IN')}
                 </span>
                 {product.mrp > product.price && (
                   <>
-                    <span className="text-xs text-slate-400 line-through">
+                    <span className="text-xs text-slate-500 line-through">
                       ₹{Number(product.mrp).toLocaleString('en-IN')}
                     </span>
-                    <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                    <span className="text-[11px] font-bold text-[#101D3A] bg-[#F8FAFF] px-2 py-0.5 rounded-full">
                       {discount}% OFF
                     </span>
                   </>
@@ -177,7 +177,7 @@ export function OrderProductModal({ product, onClose, onOrderSuccess }: OrderPro
             type="button"
             onClick={onClose}
             aria-label="Close product modal"
-            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+            className="p-1.5 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-[#F8FAFF]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -185,39 +185,39 @@ export function OrderProductModal({ product, onClose, onOrderSuccess }: OrderPro
 
         {/* Body */}
         <div className="p-5 space-y-4">
-          <p className="text-xs text-slate-600 leading-relaxed">{product.description}</p>
+          <p className="text-xs text-slate-500 leading-relaxed">{product.description}</p>
 
           {(product.features?.length || 0) > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {product.features!.map((f) => (
                 <span
                   key={f}
-                  className="inline-flex items-center gap-1 text-[11px] bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg"
+                  className="inline-flex items-center gap-1 text-[11px] bg-[#F8FAFF] text-slate-700 px-2.5 py-1 rounded-lg"
                 >
-                  <Check className="w-3 h-3 text-emerald-600" /> {f}
+                  <Check className="w-3 h-3 text-[#101D3A]" /> {f}
                 </span>
               ))}
             </div>
           )}
 
           {product.specs && Object.keys(product.specs).length > 0 && (
-            <div className="grid grid-cols-2 gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-100 text-xs">
+            <div className="grid grid-cols-2 gap-2 p-3 rounded-2xl bg-[#F8FAFF] border border-cyan-100 text-xs">
               {Object.entries(product.specs).map(([k, v]) => (
                 <div key={k}>
-                  <span className="text-slate-400 capitalize">{k}: </span>
-                  <span className="font-semibold text-slate-800">{v}</span>
+                  <span className="text-slate-500 capitalize">{k}: </span>
+                  <span className="font-semibold text-[#101D3A]">{v}</span>
                 </div>
               ))}
             </div>
           )}
 
           {placedOrder ? (
-            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2.5">
-              <div className="flex items-center gap-2 text-emerald-900 font-bold text-sm">
-                <PackageCheck className="w-5 h-5 text-emerald-600" />
+            <div className="p-4 rounded-2xl bg-[#F8FAFF] border border-cyan-200/80 space-y-2.5">
+              <div className="flex items-center gap-2 text-[#101D3A] font-bold text-sm">
+                <PackageCheck className="w-5 h-5 text-[#101D3A]" />
                 Order Confirmed — {placedOrder.order_number}
               </div>
-              <p className="text-xs text-emerald-800">
+              <p className="text-xs text-[#101D3A]">
                 Your order for <strong>{product.name}</strong> (×{quantity}) totaling{' '}
                 <strong>₹{Number(placedOrder.total_amount).toLocaleString('en-IN')}</strong> has been placed!
                 {placedOrder.tracking_number && (
@@ -228,49 +228,49 @@ export function OrderProductModal({ product, onClose, onOrderSuccess }: OrderPro
                 <Link
                   to="/orders"
                   onClick={onClose}
-                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#8B2CF5] via-[#4775FF] to-[#06D6E8] hover:brightness-110 text-white shadow-sm shadow-cyan-500/20 text-xs font-semibold"
                 >
                   View in My Orders
                 </Link>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 rounded-xl bg-white border border-emerald-200 text-emerald-800 text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl bg-white border border-cyan-200/80 text-[#101D3A] text-xs font-semibold"
                 >
                   Done
                 </button>
               </div>
             </div>
           ) : product.stock_quantity === 0 ? (
-            <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+            <div className="p-3.5 rounded-2xl bg-[#F8FAFF] border border-cyan-200/80 text-[#101D3A] text-xs font-semibold">
               This item is currently out of stock. Ask SupportX AI for in-stock alternatives!
             </div>
           ) : !user ? (
-            <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2.5">
-              <p className="text-xs text-indigo-900 font-semibold inline-flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-indigo-600" /> Sign in required to place an order
+            <div className="p-4 rounded-2xl bg-[#F8FAFF] border border-cyan-200/80 space-y-2.5">
+              <p className="text-xs text-[#101D3A] font-semibold inline-flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-[#101D3A]" /> Sign in required to place an order
               </p>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={handleQuickCustomerAuth}
-                  className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#8B2CF5] via-[#4775FF] to-[#06D6E8] hover:brightness-110 text-white shadow-sm shadow-cyan-500/20 text-xs font-semibold"
                 >
                   Quick Demo Login (Aarav)
                 </button>
                 <Link
                   to="/login"
                   onClick={onClose}
-                  className="px-4 py-2 rounded-xl bg-white border border-indigo-200 text-indigo-700 text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl bg-white border border-cyan-200/80 text-[#101D3A] text-xs font-semibold"
                 >
                   Go to Login Page
                 </Link>
               </div>
             </div>
           ) : (
-            <form onSubmit={handlePlaceOrder} className="space-y-3 pt-2 border-t border-slate-100">
+            <form onSubmit={handlePlaceOrder} className="space-y-3 pt-2 border-t border-cyan-100">
               {error && (
-                <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+                <div className="p-2.5 rounded-xl bg-[#F8FAFF] border border-cyan-200/80 text-[#101D3A] text-xs">
                   {error}
                 </div>
               )}
@@ -281,7 +281,7 @@ export function OrderProductModal({ product, onClose, onOrderSuccess }: OrderPro
                   <select
                     value={quantity}
                     onChange={(e) => setQuantity(Number(e.target.value))}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                    className="w-full px-3 py-2 rounded-xl border border-cyan-200/80 text-xs bg-white"
                   >
                     {[1, 2, 3, 4, 5]
                       .filter((n) => n <= product.stock_quantity)
@@ -300,7 +300,7 @@ export function OrderProductModal({ product, onClose, onOrderSuccess }: OrderPro
                   <select
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value as typeof paymentMethod)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white"
+                    className="w-full px-3 py-2 rounded-xl border border-cyan-200/80 text-xs bg-white"
                   >
                     <option value="UPI">UPI</option>
                     <option value="Credit Card">Credit Card</option>
@@ -320,21 +320,21 @@ export function OrderProductModal({ product, onClose, onOrderSuccess }: OrderPro
                   minLength={5}
                   value={shippingAddress}
                   onChange={(e) => setShippingAddress(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+                  className="w-full px-3 py-2 rounded-xl border border-cyan-200/80 text-xs"
                 />
               </div>
 
               <div className="flex items-center justify-between pt-2">
                 <div>
                   <p className="text-[11px] text-slate-500">Order Total</p>
-                  <p className="text-lg font-extrabold text-slate-900">
+                  <p className="text-lg font-extrabold text-[#101D3A]">
                     ₹{totalAmount.toLocaleString('en-IN')}
                   </p>
                 </div>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#8B2CF5] via-[#4775FF] to-[#06D6E8] hover:brightness-110 text-white shadow-sm shadow-cyan-500/20 text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
                 >
                   {submitting ? (
                     <>

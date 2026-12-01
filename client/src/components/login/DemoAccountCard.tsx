@@ -14,18 +14,18 @@ const ROLE_META: Record<
 > = {
   customer: {
     Icon: ShoppingBag,
-    badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30',
-    glow: 'hover:border-cyan-400/50 hover:shadow-cyan-500/15',
+    badge: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/35',
+    glow: 'hover:border-cyan-400/60 hover:shadow-cyan-500/20',
   },
   support_agent: {
     Icon: Headphones,
-    badge: 'bg-purple-500/15 text-purple-300 border-purple-400/30',
-    glow: 'hover:border-purple-400/50 hover:shadow-purple-500/15',
+    badge: 'bg-purple-500/15 text-purple-300 border-purple-400/35',
+    glow: 'hover:border-purple-400/60 hover:shadow-purple-500/20',
   },
   admin: {
     Icon: ShieldCheck,
-    badge: 'bg-blue-500/15 text-blue-300 border-blue-400/30',
-    glow: 'hover:border-blue-400/50 hover:shadow-blue-500/15',
+    badge: 'bg-blue-500/15 text-blue-300 border-blue-400/35',
+    glow: 'hover:border-blue-400/60 hover:shadow-blue-500/20',
   },
 };
 
@@ -41,7 +41,7 @@ export function DemoAccountCard({ account, onQuickLogin, disabled }: DemoAccount
       onClick={() => onQuickLogin(account)}
       whileHover={reduced ? undefined : { y: -2, scale: 1.01 }}
       whileTap={reduced ? undefined : { scale: 0.99 }}
-      className={`w-full text-left rounded-2xl bg-slate-900/60 backdrop-blur-md border border-white/10 p-3.5 shadow-lg transition flex items-center justify-between gap-3 focus:outline-none focus:ring-2 focus:ring-cyan-400/40 disabled:opacity-50 ${meta.glow}`}
+      className={`w-full text-left rounded-2xl bg-[#0B1732]/90 backdrop-blur-md border border-cyan-300/25 p-3.5 shadow-md shadow-slate-950/40 transition flex items-center justify-between gap-3 focus:outline-none focus:ring-2 focus:ring-cyan-400/40 disabled:opacity-50 ${meta.glow}`}
     >
       <div className="flex items-center gap-3 min-w-0">
         <div
@@ -58,7 +58,7 @@ export function DemoAccountCard({ account, onQuickLogin, disabled }: DemoAccount
               Demo
             </span>
           </div>
-          <p className="text-[11px] text-slate-400 truncate">
+          <p className="text-[11px] text-slate-300 truncate">
             {account.name} · {account.email}
           </p>
         </div>

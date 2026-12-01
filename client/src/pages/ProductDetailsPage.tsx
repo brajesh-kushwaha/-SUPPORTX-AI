@@ -87,8 +87,8 @@ export function ProductDetailsPage() {
 
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 flex flex-col items-center justify-center gap-3 text-slate-600">
-        <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 flex flex-col items-center justify-center gap-3 text-slate-500">
+        <Loader2 className="w-8 h-8 animate-spin text-[#101D3A]" />
         <p className="text-sm font-medium">Loading verified product details...</p>
       </div>
     );
@@ -97,23 +97,23 @@ export function ProductDetailsPage() {
   if (!product) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
-        <div className="w-14 h-14 mx-auto rounded-2xl bg-slate-100 flex items-center justify-center text-slate-500">
+        <div className="w-14 h-14 mx-auto rounded-2xl bg-[#F8FAFF] flex items-center justify-center text-slate-500">
           <Package className="w-7 h-7" />
         </div>
-        <h1 className="text-2xl font-bold text-slate-900">Product Not Found</h1>
-        <p className="text-sm text-slate-600">
+        <h1 className="text-2xl font-bold text-[#101D3A]">Product Not Found</h1>
+        <p className="text-sm text-slate-500">
           We could not locate product ID <span className="font-mono">{productId}</span> in the active catalog.
         </p>
         <div className="flex justify-center gap-3 pt-2">
           <Link
             to="/products"
-            className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700"
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#8B2CF5] via-[#4775FF] to-[#06D6E8] text-white text-sm font-semibold hover:brightness-110"
           >
             Back to Products
           </Link>
           <Link
             to="/compare"
-            className="px-4 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50"
+            className="px-4 py-2 rounded-xl border border-cyan-200/80 bg-white text-slate-700 text-sm font-semibold hover:bg-[#F8FAFF]"
           >
             Search Price Comparison
           </Link>
@@ -300,22 +300,22 @@ export function ProductDetailsPage() {
       {/* Breadcrumb & Back Navigation */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-slate-500">
-          <Link to="/" className="hover:text-indigo-600 transition">
+          <Link to="/" className="hover:text-[#101D3A] transition">
             Home
           </Link>
           <ChevronRight className="w-3.5 h-3.5" />
-          <Link to="/products" className="hover:text-indigo-600 transition">
+          <Link to="/products" className="hover:text-[#101D3A] transition">
             Products
           </Link>
           <ChevronRight className="w-3.5 h-3.5" />
           <Link
             to={`/products?category=${encodeURIComponent(product.category)}`}
-            className="hover:text-indigo-600 transition"
+            className="hover:text-[#101D3A] transition"
           >
             {product.category}
           </Link>
           <ChevronRight className="w-3.5 h-3.5" />
-          <span className="text-slate-900 font-semibold truncate max-w-[220px] sm:max-w-md">
+          <span className="text-[#101D3A] font-semibold truncate max-w-[220px] sm:max-w-md">
             {product.name}
           </span>
         </nav>
@@ -323,7 +323,7 @@ export function ProductDetailsPage() {
         <button
           type="button"
           onClick={() => navigate('/products')}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-cyan-200/80 bg-white text-xs sm:text-sm font-semibold text-slate-700 hover:bg-[#F8FAFF] transition"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Products</span>
@@ -331,10 +331,10 @@ export function ProductDetailsPage() {
       </div>
 
       {/* Main Product Panel */}
-      <div className="grid lg:grid-cols-12 gap-8 bg-white rounded-3xl border border-slate-200 p-5 sm:p-8 shadow-sm">
+      <div className="grid lg:grid-cols-12 gap-8 bg-white rounded-3xl border border-cyan-200/80 p-5 sm:p-8 shadow-sm">
         {/* Left: Image Gallery */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="relative aspect-square rounded-2xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center">
+          <div className="relative aspect-square rounded-2xl bg-[#F8FAFF] border border-cyan-200/80 overflow-hidden flex items-center justify-center">
             {currentImg ? (
               <img
                 src={currentImg}
@@ -342,14 +342,14 @@ export function ProductDetailsPage() {
                 className="w-full h-full object-cover"
               />
             ) : (
-              <div className="text-center text-slate-400 p-6">
+              <div className="text-center text-slate-500 p-6">
                 <Package className="w-12 h-12 mx-auto mb-2" />
                 <p className="text-sm font-medium">Product image unavailable</p>
               </div>
             )}
 
             {activeDiscount ? (
-              <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold shadow">
+              <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-gradient-to-r from-[#8B2CF5] via-[#4775FF] to-[#06D6E8] text-white text-xs font-bold shadow">
                 {activeDiscount}% OFF
               </span>
             ) : null}
@@ -360,11 +360,11 @@ export function ProductDetailsPage() {
               aria-label={wishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
               className={`absolute top-3 right-3 p-2.5 rounded-full border shadow-sm transition ${
                 wishlisted
-                  ? 'bg-rose-50 border-rose-200 text-rose-600'
-                  : 'bg-white/90 border-slate-200 text-slate-600 hover:text-rose-600'
+                  ? 'bg-[#F8FAFF] border-cyan-200/80 text-[#101D3A]'
+                  : 'bg-white/90 border-cyan-200/80 text-slate-500 hover:text-[#101D3A]'
               }`}
             >
-              <Heart className={`w-5 h-5 ${wishlisted ? 'fill-rose-600' : ''}`} />
+              <Heart className={`w-5 h-5 ${wishlisted ? 'fill-amber-400' : ''}`} />
             </button>
           </div>
 
@@ -378,15 +378,15 @@ export function ProductDetailsPage() {
                   onClick={() => setSelectedImageIdx(idx)}
                   className={`w-16 h-16 rounded-xl overflow-hidden border-2 shrink-0 transition ${
                     selectedImageIdx === idx
-                      ? 'border-indigo-600 ring-2 ring-indigo-100'
-                      : 'border-slate-200 opacity-75 hover:opacity-100'
+                      ? 'border-cyan-200/80 ring-2 ring-cyan-400/30'
+                      : 'border-cyan-200/80 opacity-75 hover:opacity-100'
                   }`}
                 >
                   <img src={imgUrl} alt={`${product.name} view ${idx + 1}`} className="w-full h-full object-cover" />
                 </button>
               ))
             ) : (
-              <span className="text-xs text-slate-400">No additional thumbnails available.</span>
+              <span className="text-xs text-slate-500">No additional thumbnails available.</span>
             )}
           </div>
         </div>
@@ -395,49 +395,49 @@ export function ProductDetailsPage() {
         <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-semibold uppercase tracking-wide">
+              <span className="px-2.5 py-1 rounded-full bg-[#F8FAFF] text-[#101D3A] font-semibold uppercase tracking-wide">
                 {product.brand || 'Brand Unavailable'}
               </span>
-              <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-medium">
+              <span className="px-2.5 py-1 rounded-full bg-[#F8FAFF] text-slate-700 font-medium">
                 {product.category}
               </span>
               {product.model && (
-                <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+                <span className="px-2.5 py-1 rounded-full bg-[#F8FAFF] text-slate-500">
                   Model: {product.model}
                 </span>
               )}
               {product.gtin && (
-                <span className="px-2.5 py-1 rounded-full bg-slate-100 text-slate-500 font-mono">
+                <span className="px-2.5 py-1 rounded-full bg-[#F8FAFF] text-slate-500 font-mono">
                   GTIN: {product.gtin}
                 </span>
               )}
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#101D3A] leading-tight">
               {product.name}
             </h1>
 
             {/* Rating & Availability Row */}
             <div className="flex flex-wrap items-center gap-4 text-sm">
               {activeRating ? (
-                <div className="inline-flex items-center gap-1.5 text-amber-600 font-semibold">
-                  <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                <div className="inline-flex items-center gap-1.5 text-[#101D3A] font-semibold">
+                  <Star className="w-4 h-4 fill-amber-400 text-cyan-200" />
                   <span>{activeRating}</span>
                   <span className="text-slate-500 font-normal">
                     ({activeReviews !== null && activeReviews !== undefined ? `${activeReviews.toLocaleString('en-IN')} reviews` : 'review count unavailable'})
                   </span>
                 </div>
               ) : (
-                <span className="text-xs text-slate-400">Rating unavailable</span>
+                <span className="text-xs text-slate-500">Rating unavailable</span>
               )}
 
               <span
                 className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                   activeAvailability.toLowerCase().includes('out')
-                    ? 'bg-rose-50 text-rose-700'
+                    ? 'bg-[#F8FAFF] text-[#101D3A]'
                     : activeAvailability.toLowerCase().includes('unavail')
-                    ? 'bg-slate-100 text-slate-600'
-                    : 'bg-emerald-50 text-emerald-700'
+                    ? 'bg-[#F8FAFF] text-slate-500'
+                    : 'bg-[#F8FAFF] text-[#101D3A]'
                 }`}
               >
                 <CheckCircle2 className="w-3.5 h-3.5" />
@@ -446,43 +446,43 @@ export function ProductDetailsPage() {
             </div>
 
             {/* Pricing Box */}
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <div className="p-4 rounded-2xl bg-[#F8FAFF] border border-cyan-200/80 space-y-2">
               <div className="flex flex-wrap items-baseline gap-3">
-                <span className="text-3xl font-extrabold text-slate-900">
+                <span className="text-3xl font-extrabold text-[#101D3A]">
                   {formatINR(activePrice, activeCurrency)}
                 </span>
                 {activeOriginal && activeOriginal > activePrice ? (
-                  <span className="text-base text-slate-400 line-through">
+                  <span className="text-base text-slate-500 line-through">
                     {formatINR(activeOriginal, activeCurrency)}
                   </span>
                 ) : (
-                  <span className="text-xs text-slate-400">Original MRP unavailable</span>
+                  <span className="text-xs text-slate-500">Original MRP unavailable</span>
                 )}
                 {activeDiscount ? (
-                  <span className="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
+                  <span className="text-xs font-bold text-[#101D3A] bg-[#F8FAFF] px-2 py-0.5 rounded-full">
                     Save {activeDiscount}%
                   </span>
                 ) : null}
               </div>
 
-              <div className="grid sm:grid-cols-2 gap-2 text-xs text-slate-600 pt-1">
+              <div className="grid sm:grid-cols-2 gap-2 text-xs text-slate-500 pt-1">
                 <div className="flex items-center gap-1.5">
-                  <Store className="w-4 h-4 text-indigo-600 shrink-0" />
+                  <Store className="w-4 h-4 text-[#101D3A] shrink-0" />
                   <span>
                     Marketplace: <strong>{activeMarketplace}</strong> • Seller:{' '}
                     <strong>{activeSeller}</strong>
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Truck className="w-4 h-4 text-indigo-600 shrink-0" />
+                  <Truck className="w-4 h-4 text-[#101D3A] shrink-0" />
                   <span>
                     Shipping:{' '}
                     {activeShipping === null || activeShipping === undefined ? (
-                      <span className="text-amber-700 font-medium">
+                      <span className="text-[#101D3A] font-medium">
                         Unavailable (Final checkout price may vary.)
                       </span>
                     ) : activeShipping === 0 ? (
-                      <span className="text-emerald-700 font-semibold">Free</span>
+                      <span className="text-[#101D3A] font-semibold">Free</span>
                     ) : (
                       formatINR(activeShipping, activeCurrency)
                     )}
@@ -536,8 +536,8 @@ export function ProductDetailsPage() {
                       }}
                       className={`px-3 py-1.5 rounded-xl border text-xs font-semibold transition ${
                         isCurrent
-                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
-                          : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300'
+                          ? 'bg-gradient-to-r from-[#8B2CF5] via-[#4775FF] to-[#06D6E8] text-white border-cyan-200/80 shadow-sm'
+                          : 'bg-white text-slate-700 border-cyan-200/80 hover:border-cyan-200/80'
                       }`}
                     >
                       {variant.label}
@@ -563,19 +563,19 @@ export function ProductDetailsPage() {
                         onClick={() => setSelectedOffer(offer)}
                         className={`text-left p-2.5 rounded-xl border transition ${
                           isSelected
-                            ? 'border-indigo-600 bg-indigo-50/70'
-                            : 'border-slate-200 bg-white hover:border-indigo-300'
+                            ? 'border-cyan-200/80 bg-[#F8FAFF]'
+                            : 'border-cyan-200/80 bg-white hover:border-cyan-200/80'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1">
-                          <span className="text-xs font-bold text-slate-900">{offer.marketplace}</span>
+                          <span className="text-xs font-bold text-[#101D3A]">{offer.marketplace}</span>
                           {offer.is_best_deal && (
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gradient-to-r from-[#8B2CF5] via-[#4775FF] to-[#06D6E8] text-white">
                               LOWEST
                             </span>
                           )}
                         </div>
-                        <p className="text-sm font-extrabold text-indigo-700 mt-0.5">
+                        <p className="text-sm font-extrabold text-[#101D3A] mt-0.5">
                           {formatINR(offer.total_estimated_cost, offer.currency)}
                         </p>
                         <p className="text-[11px] text-slate-500 truncate">{offer.seller}</p>
@@ -589,18 +589,18 @@ export function ProductDetailsPage() {
             {/* Quantity + Primary 5 Action Buttons */}
             <div className="space-y-3 pt-2">
               {statusNotice && (
-                <div className="text-xs font-medium text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-2 rounded-xl">
+                <div className="text-xs font-medium text-[#101D3A] bg-[#F8FAFF] border border-cyan-200/80 px-3 py-2 rounded-xl">
                   {statusNotice}
                 </div>
               )}
 
               <div className="flex flex-wrap items-center gap-3">
-                <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 bg-slate-100 px-3 py-2 rounded-xl">
+                <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 bg-[#F8FAFF] px-3 py-2 rounded-xl">
                   <span>Qty:</span>
                   <select
                     value={quantity}
                     onChange={(e) => setQuantity(Number(e.target.value))}
-                    className="bg-transparent font-bold text-slate-900 focus:outline-none"
+                    className="bg-transparent font-bold text-[#101D3A] focus:outline-none"
                   >
                     {[1, 2, 3, 4, 5].map((n) => (
                       <option key={n} value={n}>
@@ -615,7 +615,7 @@ export function ProductDetailsPage() {
                     type="button"
                     disabled={buying || activeAvailability.toLowerCase().includes('out')}
                     onClick={handleBuyNow}
-                    className="flex-1 min-w-[160px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 disabled:opacity-50 transition shadow-sm"
+                    className="flex-1 min-w-[160px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#8B2CF5] via-[#4775FF] to-[#06D6E8] text-white text-sm font-bold hover:brightness-110 disabled:opacity-50 transition shadow-sm"
                   >
                     <ShoppingBag className="w-4 h-4" />
                     <span>{buying ? 'Placing Demo Order...' : 'Buy Now (Demo Order)'}</span>
@@ -624,7 +624,7 @@ export function ProductDetailsPage() {
 
                 <Link
                   to={`/compare/${encodeURIComponent(product.id)}`}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-br from-[#101D3A] via-[#13284D] to-[#17365A] text-white text-sm font-semibold hover:brightness-110 transition"
                 >
                   <ArrowLeftRight className="w-4 h-4" />
                   <span>Compare Prices</span>
@@ -635,11 +635,11 @@ export function ProductDetailsPage() {
                   onClick={handleToggleWishlist}
                   className={`inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border text-sm font-semibold transition ${
                     wishlisted
-                      ? 'bg-rose-50 border-rose-200 text-rose-700'
-                      : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                      ? 'bg-[#F8FAFF] border-cyan-200/80 text-[#101D3A]'
+                      : 'bg-white border-cyan-200/80 text-slate-700 hover:bg-[#F8FAFF]'
                   }`}
                 >
-                  <Heart className={`w-4 h-4 ${wishlisted ? 'fill-rose-600 text-rose-600' : ''}`} />
+                  <Heart className={`w-4 h-4 ${wishlisted ? 'fill-amber-400 text-[#101D3A]' : ''}`} />
                   <span>{wishlisted ? 'Wishlisted' : 'Add to Wishlist'}</span>
                 </button>
               </div>
@@ -648,7 +648,7 @@ export function ProductDetailsPage() {
                 <button
                   type="button"
                   onClick={() => handleAskAI()}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 text-white text-xs sm:text-sm font-semibold hover:opacity-95 transition"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#8B2CF5] via-[#4775FF] to-[#06D6E8] text-white text-xs sm:text-sm font-semibold hover:opacity-95 transition"
                 >
                   <Bot className="w-4 h-4" />
                   <span>Ask AI About This Product</span>
@@ -659,13 +659,13 @@ export function ProductDetailsPage() {
                     href={activeSellerUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50 transition"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-cyan-200/80 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-[#F8FAFF] transition"
                   >
                     <ExternalLink className="w-4 h-4" />
                     <span>View Seller Website</span>
                   </a>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 text-slate-500 text-xs">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F8FAFF] text-slate-500 text-xs">
                     <AlertCircle className="w-3.5 h-3.5" />
                     Seller URL unavailable for this listing
                   </span>
@@ -673,7 +673,7 @@ export function ProductDetailsPage() {
               </div>
 
               <p className="text-[11px] text-slate-500 flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <ShieldCheck className="w-3.5 h-3.5 text-[#101D3A] shrink-0" />
                 Orders placed via Buy Now create a clearly marked Demo Order inside SupportX AI. Marketplace checkout links open the official seller page in a new tab.
               </p>
             </div>
@@ -683,16 +683,16 @@ export function ProductDetailsPage() {
 
       {/* Specifications & Contextual AI Quick Questions */}
       <div className="grid lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
-          <h2 className="text-lg font-bold text-slate-900">Specifications & Features</h2>
+        <div className="lg:col-span-7 bg-white rounded-3xl border border-cyan-200/80 p-6 space-y-4">
+          <h2 className="text-lg font-bold text-[#101D3A]">Specifications & Features</h2>
           {Object.keys(product.specifications).length > 0 ? (
             <div className="grid sm:grid-cols-2 gap-3">
               {Object.entries(product.specifications).map(([key, val]) => (
-                <div key={key} className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div key={key} className="p-3 rounded-xl bg-[#F8FAFF] border border-cyan-200/80">
                   <p className="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
                     {key}
                   </p>
-                  <p className="text-sm font-semibold text-slate-900 mt-0.5">{val}</p>
+                  <p className="text-sm font-semibold text-[#101D3A] mt-0.5">{val}</p>
                 </div>
               ))}
             </div>
@@ -709,7 +709,7 @@ export function ProductDetailsPage() {
                 {product.features.map((feat) => (
                   <span
                     key={feat}
-                    className="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-medium"
+                    className="px-3 py-1 rounded-full bg-[#F8FAFF] text-[#101D3A] text-xs font-medium"
                   >
                     {feat}
                   </span>
@@ -719,12 +719,12 @@ export function ProductDetailsPage() {
           )}
         </div>
 
-        <div className="lg:col-span-5 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-6 space-y-4">
+        <div className="lg:col-span-5 bg-gradient-to-br from-[#101D3A] via-[#13284D] to-[#17365A] text-white rounded-3xl p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-cyan-400" />
+            <Sparkles className="w-5 h-5 text-cyan-200" />
             <h2 className="text-lg font-bold">Ask AI About {product.brand}</h2>
           </div>
-          <p className="text-xs text-slate-300">
+          <p className="text-xs text-cyan-200">
             Click any contextual prompt below to analyze this exact product inside SupportX AI Chat while preserving conversation history.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -746,8 +746,8 @@ export function ProductDetailsPage() {
       {cheaperAlternatives.length > 0 && (
         <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-slate-900">Cheaper Alternatives</h2>
-            <Link to={`/compare/${encodeURIComponent(product.id)}`} className="text-xs font-semibold text-indigo-600 hover:underline">
+            <h2 className="text-lg font-bold text-[#101D3A]">Cheaper Alternatives</h2>
+            <Link to={`/compare/${encodeURIComponent(product.id)}`} className="text-xs font-semibold text-[#101D3A] hover:underline">
               Compare All Prices
             </Link>
           </div>
@@ -756,17 +756,17 @@ export function ProductDetailsPage() {
               <Link
                 key={item.id}
                 to={`/products/${encodeURIComponent(item.id)}`}
-                className="bg-white rounded-2xl border border-slate-200 p-4 hover:shadow-md hover:border-indigo-300 transition flex flex-col justify-between gap-3"
+                className="bg-white rounded-2xl border border-cyan-200/80 p-4 hover:shadow-md hover:border-cyan-200/80 transition flex flex-col justify-between gap-3"
               >
-                <div className="aspect-[4/3] rounded-xl bg-slate-100 overflow-hidden">
+                <div className="aspect-[4/3] rounded-xl bg-[#F8FAFF] overflow-hidden">
                   {item.images[0] ? (
                     <img src={item.images[0]} alt={item.name} className="w-full h-full object-cover" />
                   ) : null}
                 </div>
                 <div>
-                  <p className="text-[11px] font-semibold uppercase text-indigo-600">{item.brand}</p>
-                  <p className="text-sm font-bold text-slate-900 line-clamp-2">{item.name}</p>
-                  <p className="text-base font-extrabold text-emerald-700 mt-1">
+                  <p className="text-[11px] font-semibold uppercase text-[#101D3A]">{item.brand}</p>
+                  <p className="text-sm font-bold text-[#101D3A] line-clamp-2">{item.name}</p>
+                  <p className="text-base font-extrabold text-[#101D3A] mt-1">
                     {formatINR(item.currentPrice, item.currency)}
                   </p>
                 </div>
@@ -780,8 +780,8 @@ export function ProductDetailsPage() {
       {relatedProducts.length > 0 && (
         <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-slate-900">Related Products</h2>
-            <Link to="/products" className="text-xs font-semibold text-indigo-600 hover:underline">
+            <h2 className="text-lg font-bold text-[#101D3A]">Related Products</h2>
+            <Link to="/products" className="text-xs font-semibold text-[#101D3A] hover:underline">
               Browse Catalog
             </Link>
           </div>
@@ -790,17 +790,17 @@ export function ProductDetailsPage() {
               <Link
                 key={item.id}
                 to={`/products/${encodeURIComponent(item.id)}`}
-                className="bg-white rounded-2xl border border-slate-200 p-4 hover:shadow-md hover:border-indigo-300 transition flex flex-col justify-between gap-3"
+                className="bg-white rounded-2xl border border-cyan-200/80 p-4 hover:shadow-md hover:border-cyan-200/80 transition flex flex-col justify-between gap-3"
               >
-                <div className="aspect-[4/3] rounded-xl bg-slate-100 overflow-hidden">
+                <div className="aspect-[4/3] rounded-xl bg-[#F8FAFF] overflow-hidden">
                   {item.images[0] ? (
                     <img src={item.images[0]} alt={item.name} className="w-full h-full object-cover" />
                   ) : null}
                 </div>
                 <div>
-                  <p className="text-[11px] font-semibold uppercase text-indigo-600">{item.brand}</p>
-                  <p className="text-sm font-bold text-slate-900 line-clamp-2">{item.name}</p>
-                  <p className="text-base font-extrabold text-slate-900 mt-1">
+                  <p className="text-[11px] font-semibold uppercase text-[#101D3A]">{item.brand}</p>
+                  <p className="text-sm font-bold text-[#101D3A] line-clamp-2">{item.name}</p>
+                  <p className="text-base font-extrabold text-[#101D3A] mt-1">
                     {formatINR(item.currentPrice, item.currency)}
                   </p>
                 </div>
@@ -813,7 +813,7 @@ export function ProductDetailsPage() {
       {/* Recently Viewed Products */}
       {recentlyViewed.length > 1 && (
         <section className="space-y-4">
-          <h2 className="text-lg font-bold text-slate-900">Recently Viewed Products</h2>
+          <h2 className="text-lg font-bold text-[#101D3A]">Recently Viewed Products</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
             {recentlyViewed
               .filter((rv) => rv.id !== product.id)
@@ -822,15 +822,15 @@ export function ProductDetailsPage() {
                 <Link
                   key={item.id}
                   to={`/products/${encodeURIComponent(item.id)}`}
-                  className="bg-white rounded-2xl border border-slate-200 p-3 hover:shadow-md hover:border-indigo-300 transition space-y-2"
+                  className="bg-white rounded-2xl border border-cyan-200/80 p-3 hover:shadow-md hover:border-cyan-200/80 transition space-y-2"
                 >
-                  <div className="aspect-[4/3] rounded-xl bg-slate-100 overflow-hidden">
+                  <div className="aspect-[4/3] rounded-xl bg-[#F8FAFF] overflow-hidden">
                     {item.images[0] ? (
                       <img src={item.images[0]} alt={item.name} className="w-full h-full object-cover" />
                     ) : null}
                   </div>
-                  <p className="text-xs font-bold text-slate-900 line-clamp-2">{item.name}</p>
-                  <p className="text-sm font-extrabold text-indigo-700">
+                  <p className="text-xs font-bold text-[#101D3A] line-clamp-2">{item.name}</p>
+                  <p className="text-sm font-extrabold text-[#101D3A]">
                     {formatINR(item.currentPrice, item.currency)}
                   </p>
                 </Link>

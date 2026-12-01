@@ -718,3 +718,68 @@ export function matchFallbackCatalogForChat(message: string): {
     products: chosen,
   };
 }
+
+export function toComparisonResult(u: UnifiedProduct): ComparisonResult {
+  return {
+    product: {
+      id: u.id,
+      canonical_name: u.name,
+      brand: u.brand,
+      model: u.model,
+      gtin: u.gtin,
+      category: u.category,
+      image_url: u.images[0] || null,
+      description: u.description,
+      specifications: u.specifications,
+    },
+    offers: u.offers,
+    summary: u.summary || {
+      best_deal_marketplace: u.marketplace,
+      best_total_cost: u.currentPrice,
+      highest_total_cost: u.currentPrice,
+      potential_savings: 0,
+      savings_percentage: 0,
+      claim: 'Lowest price among the sources checked.',
+      sources_checked: u.offers.length,
+    },
+  };
+}
+
+export function searchUnifiedCatalogForCompare(
+  searchTerm: string,
+  marketplace: string,
+  maxPrice: string,
+  storeProducts: UnifiedProduct[]
+): ComparisonResult[] {
+  const tokens = searchTerm
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter((t) => t.length > 1);
+
+  const maxBudget = maxPrice ? Number(maxPrice) : null;
+  const baseList: UnifiedProduct[] =
+    storeProducts.length > 0
+      ? storeProducts
+      : [
+          ...DEMO_FALLBACK_CATALOG.map((c) => fromComparisonResult(c, DEMO_FALLBACK_CATALOG)),
+          ...EXPRESS_FALLBACK_PRODUCTS.map((p) => fromExpressProduct(p)),
+        ];
+
+  return baseList
+    .filter((item) => {
+      if (maxBudget !== null && !Number.isNaN(maxBudget) && item.currentPrice > maxBudget) {
+        return false;
+      }
+      if (marketplace !== 'all') {
+        const hasMarketplace = item.offers.some(
+          (o) => o.marketplace.toLowerCase() === marketplace.toLowerCase()
+        );
+        if (!hasMarketplace) return false;
+      }
+      if (tokens.length === 0) return true;
+      const hay = `${item.name} ${item.brand} ${item.category} ${item.description}`.toLowerCase();
+      return tokens.every((tok) => hay.includes(tok)) || tokens.some((tok) => hay.includes(tok));
+    })
+    .map(toComparisonResult);
+}

@@ -76,12 +76,12 @@ export function AIChatWidget() {
             transition={{ duration: 0.22 }}
             role="dialog"
             aria-label="Your Smart Shopping Assistant"
-            className="w-[calc(100vw-2rem)] sm:w-[370px] h-[450px] rounded-3xl bg-slate-900/90 backdrop-blur-2xl border border-white/15 shadow-2xl shadow-purple-950/60 flex flex-col overflow-hidden"
+            className="w-[calc(100vw-2rem)] sm:w-[370px] h-[450px] rounded-3xl bg-white/95 backdrop-blur-2xl border border-cyan-200 shadow-[0_24px_60px_rgba(16,29,58,0.18)] flex flex-col overflow-hidden"
           >
-            <div className="px-4 py-3.5 bg-gradient-to-r from-purple-900/80 via-indigo-900/80 to-slate-900 border-b border-white/10 text-white flex items-center justify-between">
+            <div className="px-4 py-3.5 bg-[#101D3A] border-b border-cyan-400/30 text-white flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center">
-                  <Bot className="w-4 h-4 text-cyan-300" aria-hidden="true" />
+                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#8B2CF5] via-[#4775FF] to-[#06D6E8] flex items-center justify-center">
+                  <Bot className="w-4 h-4 text-white" aria-hidden="true" />
                 </div>
                 <div>
                   <p className="text-xs font-bold leading-tight">Your Smart Shopping Assistant</p>
@@ -101,33 +101,33 @@ export function AIChatWidget() {
               </button>
             </div>
 
-            <div className="px-3 py-2 bg-slate-950/50 border-b border-white/10 flex gap-1.5 overflow-x-auto">
+            <div className="px-3 py-2 border-b border-cyan-100 bg-[#F8FAFF] flex flex-wrap gap-1.5">
               {SAMPLE_QUESTIONS.map((q) => (
                 <button
                   key={q}
                   type="button"
                   onClick={() => sendPrompt(q)}
-                  className="shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-slate-200 hover:border-cyan-400/60 hover:text-cyan-300 transition"
+                  className="text-[11px] px-2.5 py-1 rounded-full bg-white hover:bg-[#DDFBFF] text-[#101D3A] border border-cyan-200 transition"
                 >
                   {q}
                 </button>
               ))}
             </div>
 
-            <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
-              {messages.map((m) => (
+            <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-[#F8FAFF]">
+              {messages.map((msg) => (
                 <div
-                  key={m.id}
-                  className={`flex ${m.sender === 'user' ? 'justify-end' : 'justify-start'}`}
+                  key={msg.id}
+                  className={`flex ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
                   <div
-                    className={`max-w-[85%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed ${
-                      m.sender === 'user'
-                        ? 'bg-gradient-to-r from-purple-600 to-cyan-600 text-white rounded-br-sm'
-                        : 'bg-white/10 border border-white/10 text-slate-100 rounded-bl-sm'
+                    className={`max-w-[85%] px-3 py-2 rounded-2xl text-xs leading-relaxed ${
+                      msg.sender === 'user'
+                        ? 'bg-gradient-to-r from-[#8B2CF5] via-[#4775FF] to-[#06D6E8] text-white rounded-br-xs font-medium'
+                        : 'bg-white border border-cyan-200 text-[#101D3A] rounded-bl-xs shadow-xs'
                     }`}
                   >
-                    {m.text}
+                    {msg.text}
                   </div>
                 </div>
               ))}
@@ -136,7 +136,7 @@ export function AIChatWidget() {
 
             <form
               onSubmit={handleSubmit}
-              className="p-3 bg-slate-950/60 border-t border-white/10 flex gap-2"
+              className="p-2.5 border-t border-cyan-100 bg-white flex items-center gap-2"
             >
               <input
                 type="text"
@@ -144,13 +144,14 @@ export function AIChatWidget() {
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask a sample question..."
                 aria-label="Chat message input"
-                className="flex-1 px-3.5 py-2 rounded-xl bg-slate-900 border border-white/15 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-cyan-400/70"
+                className="flex-1 px-3.5 py-2 rounded-xl bg-[#F8FAFF] border border-cyan-200 text-xs text-[#101D3A] placeholder:text-slate-400 focus:outline-none focus:border-[#06D6E8]"
               />
               <button
                 type="submit"
                 disabled={!input.trim()}
                 aria-label="Send message"
-                className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 text-white text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
+                style={{ backgroundImage: 'linear-gradient(90deg, #8B2CF5 0%, #4775FF 50%, #06D6E8 100%)' }}
+                className="px-3.5 py-2 rounded-xl text-white text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40"
               >
                 <Send className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -159,21 +160,21 @@ export function AIChatWidget() {
         )}
       </AnimatePresence>
 
-      {/* Floating Assistant Branding + Launcher */}
+      {/* White Translucent Floating Smart Shopping Assistant Badge */}
       <motion.button
         type="button"
         onClick={() => setOpen((v) => !v)}
         whileHover={reduced ? undefined : { scale: 1.03, y: -1 }}
         whileTap={reduced ? undefined : { scale: 0.98 }}
-        className="inline-flex items-center gap-3 px-4 py-2.5 rounded-full bg-slate-900/85 backdrop-blur-xl border border-cyan-400/40 text-white shadow-xl shadow-purple-950/60 hover:border-cyan-300 transition focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
+        className="inline-flex items-center gap-3 px-4 py-2.5 rounded-full bg-white/85 backdrop-blur-xl border border-cyan-300/75 text-[#101D3A] shadow-[0_12px_36px_rgba(6,214,232,0.22)] hover:bg-white hover:border-[#06D6E8] transition focus:outline-none focus:ring-2 focus:ring-cyan-400/60"
       >
-        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-600 to-cyan-500 flex items-center justify-center shrink-0">
+        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#8B2CF5] via-[#4775FF] to-[#06D6E8] shadow-[0_0_16px_rgba(6,214,232,0.55)] flex items-center justify-center shrink-0">
           <MessageSquare className="w-4 h-4 text-white" aria-hidden="true" />
         </div>
         <div className="text-left">
-          <p className="text-xs font-bold leading-tight">Your Smart Shopping Assistant</p>
-          <p className="text-[10px] text-emerald-300 inline-flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          <p className="text-xs font-bold leading-tight text-[#101D3A]">Your Smart Shopping Assistant</p>
+          <p className="text-[10px] font-semibold text-emerald-700 inline-flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
             AI Assistant Online
           </p>
         </div>

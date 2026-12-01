@@ -18,8 +18,9 @@ import {
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { StatusBadge } from './StatusBadge';
-import { OrderProductModal } from './OrderProductModal';
+import { OrderProductModal, SIMULATED_ORDERS_KEY } from './OrderProductModal';
 import { matchFallbackCatalogForChat } from '../data/catalogData';
+import { DEMO_FALLBACK_ORDERS, getOrderTrackingInfo } from '../utils/orderTracking';
 
 const FLOATING_CHAT_KEY = 'supportx_floating_chat_v1';
 const FLOATING_CONV_KEY = 'supportx_floating_conv_v1';
@@ -122,6 +123,57 @@ export function ChatInterface({ embedded = false, initialPrompt = '', onClearIni
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialPrompt]);
 
+  function buildLocalOrderReply(queryText) {
+    if (!user) return null;
+    const isOrderQuery =
+      /\bSX-\d{4}-\d{3,6}\b/i.test(queryText) ||
+      /\b(where is my order|when will.*arrive|been shipped|delivery delayed|can i cancel|tracking number|track order|order status)\b/i.test(
+        queryText
+      );
+    if (!isOrderQuery) return null;
+
+    let localOrders = [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem(SIMULATED_ORDERS_KEY) || '[]');
+      if (Array.isArray(parsed)) localOrders = parsed;
+    } catch {
+      localOrders = [];
+    }
+
+    const pool = user.isSimulated ? [...localOrders, ...DEMO_FALLBACK_ORDERS] : localOrders;
+    const orderMatch = queryText.match(/\b(SX-\d{4}-\d{3,6})\b/i);
+    const targetNumber = orderMatch ? orderMatch[1].toUpperCase() : null;
+    const matched = targetNumber
+      ? pool.find((o) => String(o.order_number || '').toUpperCase() === targetNumber)
+      : user.isSimulated
+        ? pool[0]
+        : null;
+
+    if (!matched) return null;
+
+    const info = getOrderTrackingInfo(matched);
+    const delayLine = /delay/i.test(queryText)
+      ? '\n• **Delay Check:** No live courier exception scan is available in demo mode; check Expected Delivery or escalate to human support for follow-up.'
+      : '';
+    return {
+      id: `ai-ord-${Date.now()}`,
+      sender: 'ai',
+      agent_name: 'Order Management Agent',
+      content:
+        `Order **${matched.order_number}** (${matched.product_name || matched.items?.[0]?.product_name || 'Ordered Item'}) — **DEMO TRACKING DATA**\n` +
+        `• **Shipment Status:** ${info.shipmentStatusLabel}\n` +
+        `• **Payment Status:** ${info.paymentStatusLabel}\n` +
+        `• **Courier & Tracking Number:** ${info.shipmentInfo.courierName} (\`${info.shipmentInfo.trackingNumber}\`)\n` +
+        `• **Expected Delivery:** ${info.shipmentInfo.expectedDelivery}\n` +
+        `• **Cancellation:** ${info.canCancel ? 'Eligible for cancellation before courier pickup.' : 'Not eligible for direct cancellation at current shipment stage.'}` +
+        delayLine,
+      metadata: {
+        understanding: { intent: 'order_tracking', sentiment: 'neutral' },
+        data: { order: { ...matched, status: info.shipmentStatusKey } },
+      },
+    };
+  }
+
   async function sendMessage(text, confirmAction = null) {
     const trimmed = (text || '').trim();
     if (!trimmed || sending) return;
@@ -134,6 +186,13 @@ export function ChatInterface({ embedded = false, initialPrompt = '', onClearIni
     setMessages((prev) => [...prev, tempUserMsg]);
     if (!confirmAction) setInput('');
     setSending(true);
+
+    const localOrderAiMsg = !confirmAction ? buildLocalOrderReply(trimmed) : null;
+    if (localOrderAiMsg) {
+      setMessages((prev) => [...prev, localOrderAiMsg]);
+      setSending(false);
+      return;
+    }
 
     try {
       const res = await api.post('/chat/message', {

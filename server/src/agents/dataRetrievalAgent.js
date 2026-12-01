@@ -89,17 +89,44 @@ export async function runDataRetrievalAgent({ understanding, user, message }) {
           year: 'numeric',
         })
       : 'To be confirmed';
+    const isShipped = ['shipped', 'in_transit', 'out_for_delivery', 'delivered'].includes(
+      (order.status || '').toLowerCase()
+    );
+    const isCancellable = ['placed', 'order_placed', 'confirmed', 'processing', 'packed'].includes(
+      (order.status || '').toLowerCase()
+    );
+    const isPastEta =
+      !order.delivered_at &&
+      order.estimated_delivery &&
+      !Number.isNaN(new Date(order.estimated_delivery).getTime()) &&
+      Date.now() > new Date(order.estimated_delivery).getTime();
 
     const fallbackText = () =>
-      `Here is the live status for order **${order.order_number}** (${itemSummary}):\n` +
-      `• **Order Status:** ${order.status.replaceAll('_', ' ').toUpperCase()}\n` +
+      `Here is the verified status for order **${order.order_number}** (${itemSummary}):\n` +
+      `• **Shipment Status:** ${order.status.replaceAll('_', ' ').toUpperCase()} (${
+        isShipped ? 'Dispatched to courier' : 'Not yet dispatched'
+      })\n` +
       `• **Payment Status:** ${order.payment_status.toUpperCase()} (₹${order.total_amount})\n` +
-      `• **Carrier:** ${order.carrier || 'Pending assignment'}${order.tracking_number ? ` (Tracking: \`${order.tracking_number}\`)` : ''}\n` +
-      `• **Estimated Delivery:** ${order.delivered_at ? `Delivered on ${new Date(order.delivered_at).toLocaleDateString('en-IN')}` : eta}`;
+      `• **Courier & Tracking:** ${order.carrier || 'Pending assignment'} — ${
+        order.tracking_number ? `\`${order.tracking_number}\`` : 'Tracking number not yet assigned'
+      }\n` +
+      `• **Estimated Delivery:** ${
+        order.delivered_at
+          ? `Delivered on ${new Date(order.delivered_at).toLocaleDateString('en-IN')}`
+          : eta
+      }` +
+      (isPastEta
+        ? '\n• **Delay Note:** This order is past its estimated delivery date, and live courier hub scans are not configured. You can ask to escalate to a human specialist for courier follow-up.'
+        : '') +
+      `\n• **Cancellation Eligibility:** ${
+        isCancellable
+          ? 'Eligible for cancellation before courier pickup.'
+          : 'Not eligible for direct cancellation at this stage (eligible for 7-day return once delivered).'
+      }`;
 
     const { text } = await generateTextResponse({
       systemInstruction:
-        'You are Agent 2 (Data Retrieval Agent) at SupportX AI. Answer ONLY using the exact JSON order facts provided. Never invent dates, tracking numbers, or prices.',
+        'You are Agent 2 (Data Retrieval Agent) at SupportX AI. Answer the customer question ONLY using the exact verified order JSON provided. Keep Shipment Status separate from Payment Status. Never invent live courier locations, delay causes, tracking numbers, or delivery dates not present in the JSON.',
       prompt: `Customer asked: "${message}"\nVerified Order JSON: ${JSON.stringify(order)}`,
       fallbackFn: fallbackText,
     });

@@ -203,7 +203,19 @@ async def run_adk_orchestration(
 
     # 3. Order Management Agent
     elif re.search(r"\bSX-\d{4}-\d{3,6}\b", text, re.IGNORECASE) or any(
-        k in lower for k in ["where is my order", "track order", "my order", "delivery status", "tracking"]
+        k in lower
+        for k in [
+            "where is my order",
+            "track order",
+            "my order",
+            "delivery status",
+            "tracking",
+            "been shipped",
+            "delivery delayed",
+            "order delayed",
+            "when will",
+            "cancel",
+        ]
     ):
         delegated_agent = "Order Management Agent"
         agent_trace.append(delegated_agent)
@@ -224,10 +236,21 @@ async def run_adk_orchestration(
 
             if orders_out:
                 o = orders_out[0]
+                status_lower = (o.order_status or "").lower()
+                shipped_flag = status_lower in {"shipped", "in transit", "out for delivery", "delivered"}
+                cancellable_flag = status_lower in {"placed", "order placed", "confirmed", "processing", "packed", "pending"}
+                delay_note = (
+                    " Live courier hub delay details are not available because no external courier feed is connected; escalate to a human agent if you need courier follow-up."
+                    if "delay" in lower
+                    else ""
+                )
                 reply = (
-                    f"Order **{o.external_order_id}** ({o.product_name}) — Status: **{o.order_status}**, "
-                    f"Payment: {o.payment_status}, Seller: {o.seller_name}, "
-                    f"Tracking: {o.tracking_id or 'Pending'}, ETA: {o.estimated_delivery}. (Demo/Mock order data)"
+                    f"Order **{o.external_order_id}** ({o.product_name}) — "
+                    f"**Shipment Status:** {o.order_status} ({'Shipped' if shipped_flag else 'Not yet shipped'}), "
+                    f"**Payment Status:** {o.payment_status}, **Seller:** {o.seller_name}, "
+                    f"**Tracking Number:** {o.tracking_id or 'Pending dispatch'}, **Estimated Delivery:** {o.estimated_delivery or 'Pending courier estimate'}. "
+                    f"**Cancellation:** {'Eligible before dispatch' if cancellable_flag else 'Not eligible for direct cancellation at current status'}.{delay_note}"
+                    f"{' (Demo/Mock order data)' if o.is_mock else ''}"
                 )
                 structured_data = {
                     "order": {

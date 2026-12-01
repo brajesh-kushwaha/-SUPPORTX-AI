@@ -114,7 +114,7 @@ function deterministicClassify(message, history = []) {
     confidence = 0.89;
   } else if (
     order_number ||
-    /\b(where is my order|track|tracking|order status|shipment|delivery status|my orders|when will.*arrive)\b/i.test(text)
+    /\b(where is my order|track|tracking|tracking number|order status|shipment|delivery status|my orders|when will.*arrive|has my order|is my order|been shipped|shipped yet|delivery delayed|order delayed|why.*delay|estimated delivery)\b/i.test(text)
   ) {
     intent = 'order_tracking';
     required_tool = 'checkOrderStatus';
